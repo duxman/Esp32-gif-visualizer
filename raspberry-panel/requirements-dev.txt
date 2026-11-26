@@ -1,0 +1,8 @@
+# Dependencias de desarrollo y pruebas del panel de la Raspberry (RF-14).
+# Requiere Python 3.11 o superior (RNF-8).
+# Sirve para ejecutar las pruebas en un PC (Windows) sin hardware:
+# no incluye rpi_ws281x ni adafruit-* a proposito.
+# Instalacion: py -3 -m pip install -r raspberry-panel/requirements-dev.txt (dentro del venv).
+# Pillow>=9.1 tambien figura en requirements.txt: excepcion aceptada de DA-12 (PQ-2).
+Pillow>=9.1
+pytest>=9.2,<10
