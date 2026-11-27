@@ -96,7 +96,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | T-12 | F2 | Fijar las huellas de las doce pancartas | programador-python | normal | T-10, T-11 | hecha |
 | T-13 | F2 | Caracterizar el modo DEBUG de PC | programador-python | normal | T-08 | hecha |
 | T-14 | F3 | Declarar la versión 1.0.0 del panel | programador-python | normal | T-09, T-10, T-11, T-12, T-13 | hecha |
-| T-15 | F3 | Unificar el registro del log | programador-python | relevante | T-14 | pendiente |
+| T-15 | F3 | Unificar el registro del log | programador-python | relevante | T-14 | por verificar |
 | T-16 | F3 | Registrar toda excepción no capturada | programador-python | normal | T-15 | pendiente |
 | T-17 | F4 | Convertir toda imagen a RGB sobre negro | programador-python | normal | T-16 | pendiente |
 | T-18 | F4 | Mostrar un GIF no animado como imagen estática | programador-python | normal | T-17 | pendiente |
@@ -338,16 +338,16 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** un solo gestor con rotación escribe `animation_panel.log` y las trazas de los 5 módulos, incluida `Panel`, llegan a él (DA-3).
 - **Archivos:** modificar `raspberry-panel/panel/LedMatrixAnimation.py`, `Panel.py`, `Animation.py` y `AnimationServer.py` · no tocar `Config.py` ni `colourTuple` ni la creación del NeoPixel
 - **Hecho cuando:**
-  - [ ] `LedMatrixAnimation.py` define la constante de módulo `LOGGING_CONFIG` con un único `RotatingFileHandler` de clave `archivo` en el logger raíz: `animation_panel.log` junto al código, 26 214 400 B, 5 copias, formato `%(asctime)s - %(name)s - %(levelname)s - %(message)s`, nivel INFO, utf-8 y `disable_existing_loggers: False`; el bloque `__main__` queda en `logging.config.dictConfig(LOGGING_CONFIG)` y `main()`.
-  - [ ] Los 5 módulos solo hacen `logging.getLogger(__name__)`, sin gestores ni `setLevel`, y no queda `from venv import logger`.
-  - [ ] Con `LOGGING_CONFIG` aplicada y `filename` en `tmp_path`, crear un `Panel` deja la línea INFO «Total LEDs in panel: 864» con el logger `Panel`.
-  - [ ] Los gestores de archivo de los loggers del panel son uno solo, sobre `animation_panel.log`.
-  - [ ] La excepción a la rotación diaria figura con fecha en la entrada del 2026-11-22 de `doc/decisiones-arquitectura.md` («Excepciones a prácticas declaradas») y en RN-7 del análisis; se comprueba con `Grep`, no se reescribe.
+  - [x] `LedMatrixAnimation.py` define la constante de módulo `LOGGING_CONFIG` con un único `RotatingFileHandler` de clave `archivo` en el logger raíz: `animation_panel.log` junto al código, 26 214 400 B, 5 copias, formato `%(asctime)s - %(name)s - %(levelname)s - %(message)s`, nivel INFO, utf-8 y `disable_existing_loggers: False`; el bloque `__main__` queda en `logging.config.dictConfig(LOGGING_CONFIG)` y `main()`.
+  - [x] Los 5 módulos solo hacen `logging.getLogger(__name__)`, sin gestores ni `setLevel`, y no queda `from venv import logger`.
+  - [x] Con `LOGGING_CONFIG` aplicada y `filename` en `tmp_path`, crear un `Panel` deja la línea INFO «Total LEDs in panel: 864» con el logger `Panel`.
+  - [x] Los gestores de archivo de los loggers del panel son uno solo, sobre `animation_panel.log`.
+  - [x] La excepción a la rotación diaria figura con fecha en la entrada del 2026-11-22 de `doc/decisiones-arquitectura.md` («Excepciones a prácticas declaradas») y en RN-7 del análisis; se comprueba con `Grep`, no se reescribe.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-15`; `py -3 -m pytest raspberry-panel/tests` con C-1 a C-4 y las huellas sin tocar
 - **Riesgo y autorización:** cambia el registro de varios módulos (relevante); la arquitectura ya está cuestionada. Sin borrados de funcionalidad: se quitan los 3 bloques de configuración duplicados y `from venv import logger`, que es la corrección pedida. Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
 - **Notas:** `LOGGING_CONFIG`, el gestor `archivo` y su `filename` son contrato con las pruebas (DA-3). Se aceptan las excepciones a `python-logging` (rotación solo por tamaño y valores en el código), decididas por el usuario el 2026-11-22 (PQ-5). Importar un módulo ya no crea el log. Los mensajes de importación de `AnimationServer` (`:28`, `:33`) salen antes de configurar el log: se acepta (RG-2). Supera el límite de archivos por ser un solo arreglo que quita lo mismo de 4 módulos.
-- **Ejecución:** —
+- **Ejecución:** 2026-11-27 · LOGGING_CONFIG en LedMatrixAnimation.py (dictConfig en __main__, un RotatingFileHandler archivo en root, 26214400 B, 5 copias, utf-8, INFO); Animation, AnimationServer y Panel solo getLogger(__name__); quitados los 3 bloques duplicados, from venv import logger e imports sin uso (os, RotatingFileHandler). pytest raspberry-panel/tests: 50 en verde (30 de caracterización + 20 de T-15); tdd.py verde registrado sobre el árbol final con las pruebas intactas. Criterio 5 por Grep: decisiones-arquitectura.md:222-224 y RN-7 del análisis. Versión 1.0.1 subida a mano (sin .agentes/version.json) en __version__, README y CHANGELOG. check_cabecera 0 errores. check_documentacion_codigo: 9 errores previos en código heredado fuera de alcance. Cuestionador (verificar): conforme, 2 condiciones aplicadas; acta en decisiones-arquitectura.md. Grafo pendiente para el cierre de F3.
 
 ### T-16 · Registrar toda excepción no capturada
 

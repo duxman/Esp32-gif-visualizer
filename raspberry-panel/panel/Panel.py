@@ -1,5 +1,11 @@
 # -*- coding: utf-8 -*-
-from venv import logger
+# Versión: 1.0.1
+# Última modificación: 2026-11-27 15:35 +01:00
+# Función: geometría del panel LED (tamaños y tabla píxel -> LED); registra sus trazas en el log único (DA-3).
+import logging
+
+# Logger del módulo: el gestor único lo configura LedMatrixAnimation (DA-3).
+logger = logging.getLogger(__name__)
 
 
 class Panel():

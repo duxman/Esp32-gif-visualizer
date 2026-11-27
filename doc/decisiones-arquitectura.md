@@ -534,3 +534,29 @@ Dato orientativo, no sustituye al de Pillow: la cabecera IHDR de los PNG (`od` d
 ### 7. Pi (PA-2): se completa en T-19, T-26 y T-27
 
 El Faseador sacó de T-01 el criterio de la Pi: la salida de las cinco órdenes de solo lectura de PA-2 (`/home/pi/venv/bin/python3 --version`, `/home/pi/venv/bin/python3 -c "import PIL; print(PIL.__version__)"`, `systemctl show panel -p User`, `systemctl list-unit-files` y `sudo -l`) se registra y se valora en T-19 (Python y Pillow), T-26 (usuario del servicio) y T-27 (servicio de apagado y sudo).
+
+## 2026-11-27 · T-15 · Log único del panel (DA-3), cierre
+
+- **Decisión:** se implementa DA-3 tal como está escrita. `panel/LedMatrixAnimation.py` define `LOGGING_CONFIG`: `dictConfig` v1, `disable_existing_loggers: False` y un único `RotatingFileHandler` «archivo» en el logger raíz, sobre `animation_panel.log` junto al código (26 214 400 B, 5 copias, utf-8, INFO). Se aplica solo en el bloque `__main__`. `Animation`, `AnimationServer` y `Panel` solo hacen `logging.getLogger(__name__)`.
+- **Motivo:** tres gestores con rotación sobre el mismo archivo se pisaban la rotación (Z-7), y `Panel` usaba el logger del módulo `venv`, así que sus trazas no llegaban al log (Z-1). Corresponde a RF-6 y RF-13.
+- **Impacto:** importar un módulo ya no crea el log. Las trazas de los cuatro módulos que registran llegan a un solo archivo. Los mensajes de importación de `AnimationServer` salen antes de configurar el log y no se escriben (RG-2, aceptado). Las librerías de terceros que registren en INFO o más también llegan al archivo, acotado a 6 × 25 MB.
+- **Archivos:** `raspberry-panel/panel/LedMatrixAnimation.py`, `Animation.py`, `AnimationServer.py` y `Panel.py`, con sus cabeceras, y `raspberry-panel/README.md` y `CHANGELOG.md` (1.0.1). Se quitan los 3 bloques de configuración duplicados, `from venv import logger` y los imports que quedaban sin uso (`os` y `RotatingFileHandler`). No se tocan `Config.py`, `colourTuple` ni la creación del NeoPixel.
+- **Versión:** 1.0.1 (PATCH), subida a mano porque no existe `.agentes/version.json`.
+- **Pruebas:** `raspberry-panel/tests/test_t15_log_unico.py`, del Probador: 20 pruebas, más las 30 de caracterización, todas en verde. El verde de `tools/tdd.py` se registró sobre el árbol final.
+- **Excepciones:** la rotación solo por tamaño ya figura en «Excepciones a prácticas declaradas» de la entrada del 2026-11-22 y en RN-7. No se reescriben.
+- **Alternativas descartadas** (DA-3, no se reabren): un gestor por módulo, `log_config.py`, `basicConfig`, configurar al importar y leer los valores de `configuracion.json`.
+- **Grafo:** queda pendiente `graphify update .`, que se hará en el cierre de F3.
+- **Riesgos y seguimiento:** `tools/check_documentacion_codigo.py` da 9 errores en código heredado que T-15 no toca: faltan las docstrings de módulo y las de `MainClass`, `loadFile`, `Panel` y `calculateMatrix`, y la sección Args de `testPanels`. No se corrigen por alcance. Para el cierre de F3: `doc/diseno/panel-raspberry.md:28`, `:112` y `:118` describen Z-1 y Z-7 como vigentes, y la arquitectura cita `AnimationServer` `:28` y `:33`, que ahora son `:23` y `:28`.
+
+### Acta de cuestionamiento · 2026-11-27 · T-15, verificación de cierre
+
+Decisión cuestionada: la implementación de DA-3 en T-15. Mejor argumento a favor: es el único punto de configuración que admite `python-logging` (dictConfig en el punto de entrada). No tiene efectos al importar, y las pruebas aplican la constante real.
+
+Intentos de refutación: (1) los loggers que existen antes de `dictConfig` (RG-1); (2) los efectos al importar; (3) gestores o líneas duplicados; (4) un directorio de trabajo distinto con systemd; (5) la pérdida de errores por stderr; (6) los imports quitados; (7) la coherencia de la versión; (8) los terceros a INFO. Todos resisten. El punto 8 deja un supuesto sin verificar: que neopixel y blinka no registren en INFO.
+
+| # | Gravedad | Objeción | Solución propuesta | Réplica | Estado | Decisión sobre la solución |
+|---|---|---|---|---|---|---|
+| 1 | Importante | El verde registrado era anterior al estampado de cabeceras y al cambio de `__version__` | Repetir `tools/tdd.py verde` sobre el árbol final | Aceptada: verde repetido sobre el árbol final, con las mismas pruebas del rojo intactas | resuelta | Aplicada |
+| 2 | Menor | La «Ejecución» de T-15 estaba vacía y la deuda documental solo constaba en el chat | Rellenar «Ejecución» con los cambios, el verde, el Grep del criterio 5, la versión y los 9 errores previos | Aceptada: «Ejecución» rellenada y deuda anotada en esta entrada | resuelta | Aplicada |
+
+Descartadas por falta de solución: ninguna. Riesgos aceptados: los mensajes de importación previos a la configuración (RG-2). Sin verificar: que las librerías de hardware de la Pi no registren en INFO. Veredicto: se sostiene; las dos condiciones se cumplieron.

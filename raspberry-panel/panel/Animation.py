@@ -1,21 +1,14 @@
 # -*- coding: utf-8 -*-
+# Versión: 1.0.1
+# Última modificación: 2026-11-27 15:35 +01:00
+# Función: carga una imagen PNG o GIF y genera los frames de la animación del panel; registra en el log único (DA-3).
 from PIL import Image  # Use apt-get install python-imaging to install this pip install Pillow
 from PIL.Image import Image as ImageType
 import logging
-import os
-from logging.handlers import RotatingFileHandler
 from typing import Optional
 
-# Configurar logger
+# Logger del módulo: el gestor único lo configura LedMatrixAnimation (DA-3).
 logger = logging.getLogger(__name__)
-if not logger.handlers:
-    log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'animation_panel.log')
-    # RotatingFileHandler: máximo 25MB por archivo, mantener 5 backups
-    handler = RotatingFileHandler(log_file, maxBytes=25*1024*1024, backupCount=5)
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    handler.setFormatter(formatter)
-    logger.addHandler(handler)
-    logger.setLevel(logging.INFO)
 
 
 class Animation():

@@ -1,15 +1,15 @@
 # -*- coding: utf-8 -*-
-# Versión: 1.0.0
-# Última modificación: 2026-11-27 13:12 +01:00
-# Función: punto de entrada del panel LED; lee la configuración y lanza las animaciones de las pancartas (o el modo DEBUG).
+# Versión: 1.0.1
+# Última modificación: 2026-11-27 15:35 +01:00
+# Función: punto de entrada del panel LED; configura el log único (DA-3), lee la configuración y lanza las animaciones de las pancartas (o el modo DEBUG).
 # This is a sample Python script.
 
 # Press Mayús+F10 to execute it or replace it with your code.
 # Press Double Shift to search everywhere for classes, files, tool windows, actions, and settings.
 import sys
 import logging
+import logging.config
 import os
-from logging.handlers import RotatingFileHandler
 
 from Animation import Animation
 from AnimationServer import AnimationServer
@@ -20,19 +20,45 @@ import glob
 # Versión y fecha del producto (SemVer 2.0.0 e ISO 8601), DA-14. Sirven
 # para identificar la entrega del panel; las sincroniza tools/version.py
 # con la línea de versión de raspberry-panel/README.md.
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 __date__ = "2026-11-27"
 
-# Configurar logger
+# Configuración única del log del panel (DA-3, RF-6, RF-13). Un solo gestor
+# con rotación por tamaño en el logger raíz recoge las trazas de todos los
+# módulos, que solo piden su logger con logging.getLogger(__name__).
+# Se aplica en el bloque __main__, así que importar un módulo no crea el log.
+# Excepción aceptada a python-logging (PQ-5, 2026-11-22): rotación solo por
+# tamaño (25 MB, 5 copias) y valores fijos en el código.
+# Contrato con las pruebas: la constante, la clave "archivo" y su "filename".
+LOGGING_CONFIG = {
+    "version": 1,
+    # Los loggers de los módulos ya existen al configurar: no se desactivan (RG-1).
+    "disable_existing_loggers": False,
+    "formatters": {
+        "estandar": {
+            "format": "%(asctime)s - %(name)s - %(levelname)s - %(message)s",
+        },
+    },
+    "handlers": {
+        "archivo": {
+            "class": "logging.handlers.RotatingFileHandler",
+            "level": "INFO",
+            "formatter": "estandar",
+            # animation_panel.log junto al código, sea cual sea el directorio de trabajo.
+            "filename": os.path.join(os.path.dirname(os.path.abspath(__file__)), "animation_panel.log"),
+            "maxBytes": 26214400,
+            "backupCount": 5,
+            "encoding": "utf-8",
+        },
+    },
+    "root": {
+        "level": "INFO",
+        "handlers": ["archivo"],
+    },
+}
+
+# Logger del módulo: escribe a través del gestor del logger raíz.
 logger = logging.getLogger(__name__)
-if not logger.handlers:
-    log_file = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'animation_panel.log')
-    # RotatingFileHandler: máximo 25MB por archivo, mantener 5 backups
-    handler = RotatingFileHandler(log_file, maxBytes=25*1024*1024, backupCount=5)
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
-    handler.setFormatter(formatter)
-    logger.addHandler(handler)
-    logger.setLevel(logging.INFO)
 
 
 
@@ -175,6 +201,8 @@ def main():
     main.start()
 
 if __name__ == '__main__':
+    # Primero el log único (DA-3); después, el programa.
+    logging.config.dictConfig(LOGGING_CONFIG)
     main()
 
 
