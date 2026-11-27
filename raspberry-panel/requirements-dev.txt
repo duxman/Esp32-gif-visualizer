@@ -3,6 +3,7 @@
 # Sirve para ejecutar las pruebas en un PC (Windows) sin hardware:
 # no incluye rpi_ws281x ni adafruit-* a proposito.
 # Instalacion: py -3 -m pip install -r raspberry-panel/requirements-dev.txt (dentro del venv).
-# Pillow>=9.1 tambien figura en requirements.txt: excepcion aceptada de DA-12 (PQ-2).
+# Pillow>=9.1 figurara tambien en panel/requirements.txt (ejecucion), que aun no existe:
+# lo crea el despliegue (C-6, DA-12). Duplicado y sin bloquear: excepcion aceptada (PQ-2).
 Pillow>=9.1
 pytest>=9.2,<10
