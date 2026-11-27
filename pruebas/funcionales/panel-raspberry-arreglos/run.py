@@ -335,5 +335,20 @@ def pf37(ctx):
         ctx.comprobar(not extra, f"{t} solo tiene renombrados al 100 %", extra[:5])
 
 
+@s.caso("PF-11", "pytest de raspberry-panel/tests pasa entero sin librerías de hardware", requisitos=["RF-5", "RF-17"])
+def pf11(ctx):
+    py = RAIZ / "raspberry-panel" / ".venv" / "Scripts" / "python.exe"
+    if not py.is_file():
+        py = RAIZ / "raspberry-panel" / ".venv" / "bin" / "python"
+    if not py.is_file():
+        ctx.bloquear("falta raspberry-panel/.venv (requirements-dev.txt); no se instala nada sin autorización")
+    r = ctx.ejecutar([str(py), "-m", "pytest", "raspberry-panel/tests", "-q", "-p", "no:cacheprovider"], timeout=300, cwd=RAIZ)
+    salida = r.stdout + r.stderr
+    ctx.comprobar(r.returncode == 0, "pytest sale con 0", salida[-400:])
+    ctx.comprobar(bool(re.search(r"\d+ passed", salida)) and "failed" not in salida and "error" not in salida.lower(),
+                  "todas pasan, ninguna falla ni da error", salida[-300:])
+    ctx.comprobar("rpi_ws281x" not in salida and "adafruit" not in salida.lower(), "sin depender de librerías de hardware", salida[-300:])
+
+
 if __name__ == "__main__":
     raise SystemExit(s.ejecutar())

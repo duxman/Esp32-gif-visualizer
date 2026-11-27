@@ -1,19 +1,20 @@
 # Manual de usuario: Esp32-gif-visualizer
 
-- **Versión documentada:** f66f0f4
-- **Cubre:** `doc/tareas/2026-11-22-panel-raspberry-arreglos.md` hasta F1
-- **Basado en:** `doc/analisis/2026-11-22-panel-raspberry-arreglos.md`, `doc/arquitectura/2026-11-22-panel-raspberry-arreglos.md`, `doc/tareas/2026-11-22-panel-raspberry-arreglos.md`, `doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-11-23-135646.md`
+- **Versión documentada:** 5de8d2b
+- **Cubre:** `doc/tareas/2026-11-22-panel-raspberry-arreglos.md` hasta F2
+- **Basado en:** `doc/analisis/2026-11-22-panel-raspberry-arreglos.md`, `doc/arquitectura/2026-11-22-panel-raspberry-arreglos.md`, `doc/tareas/2026-11-22-panel-raspberry-arreglos.md`, `doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-11-23-135646.md`, `doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-11-27-100234.md` (APTO para F2)
 - **Estado:** verificado
-- **Última actualización:** 2026-11-23
+- **Última actualización:** 2026-11-27
 
 ## Introducción
 
-Esp32-gif-visualizer muestra imágenes y GIF animados en paneles de LED. Tiene dos partes: el firmware del ESP32 y el panel de la Raspberry Pi. Esta primera versión del manual solo explica dónde está cada parte en el repositorio. El uso de cada parte se documentará al cerrar las fases que lo arreglan.
+Esp32-gif-visualizer muestra imágenes y GIF animados en paneles de LED. Tiene dos partes: el firmware del ESP32 y el panel de la Raspberry Pi. Esta versión del manual solo explica dónde está cada parte en el repositorio. El uso de cada parte se documentará al cerrar las fases que lo arreglan.
 
 ## Antes de empezar
 
 - **Firmware del ESP32:** se abre y se compila desde la carpeta `esp32/`. Ahí están `platformio.ini`, `src/`, `data/` y `README.md`. Ya no están en la raíz del repositorio.
 - **Panel de la Raspberry Pi:** el código vigente está en `raspberry-panel/panel/` (incluidos `configuracion.json`, `panel.service` y `apagado.sh`). Las imágenes originales están en `raspberry-panel/ficheros/`.
+- **Pruebas del panel:** `raspberry-panel/tests/` y `raspberry-panel/requirements-dev.txt` sirven para probar el panel en un PC. No hacen falta para usar el panel y no se copian a la Raspberry Pi.
 - **Archivos antiguos:** lo que ya no se usa, pero se conserva, está en `archivo/`. No hace falta para usar el producto.
 
 ## Primeros pasos
@@ -80,3 +81,4 @@ No aplica.
 | Fecha | Versión documentada | Cambio |
 |---|---|---|
 | 2026-11-23 | f66f0f4 | Primera versión: ubicación del firmware ESP32 (`esp32/`), del panel (`raspberry-panel/`) y de `archivo/` (F1). |
+| 2026-11-27 | 5de8d2b | F2: pruebas de caracterización del panel y dependencias de prueba. Ningún cambio en lo que ve el usuario; el contenido no cambia. Informe APTO `informe-2026-11-27-100234.md` (PF-11 pasa). |

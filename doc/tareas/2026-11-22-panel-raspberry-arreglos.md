@@ -72,7 +72,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 |---|---|---|---|---|---|
 | F0 | Fijar la línea base y los recuentos antes de mover nada | Nota F0-bis en la memoria de decisiones y documentos previos en un commit | Solo lectura; sin casos de prueba | no | cerrada |
 | F1 | Reorganizar el repositorio sin cambiar comportamiento | Árbol `esp32/`, `raspberry-panel/`, `archivo/`; duplicados eliminados; firmware compila igual | UAT-1 a UAT-4 (casos PF-n que preparará el Probador funcional) | no | cerrada |
-| F2 | Fijar con pruebas el comportamiento actual del panel | `raspberry-panel/tests/` con C-1 a C-4, huellas de las 12 pancartas y modo DEBUG, todo en verde sobre el código sin corregir | UAT-5 (casos PF-n que preparará el Probador funcional) | no | en curso |
+| F2 | Fijar con pruebas el comportamiento actual del panel | `raspberry-panel/tests/` con C-1 a C-4, huellas de las 12 pancartas y modo DEBUG, todo en verde sobre el código sin corregir | UAT-5 (casos PF-n que preparará el Probador funcional) | no | cerrada |
 | F3 | Un único log y toda caída registrada | Log único con las trazas de los 5 módulos y la excepción no capturada registrada; versión 1.0.0 declarada | UAT-6, UAT-13 y UAT-19, más la comprobación de `git log` sobre las pruebas de caracterización (DT-10) (casos PF-n que preparará el Probador funcional) | no | pendiente |
 | F4 | Todas las imágenes se muestran bien y un archivo roto no tumba el servicio | PNG y GIF de cualquier modo y tamaño se pintan dentro del panel; los rotos se omiten con su causa; N paneles | UAT-7 a UAT-11, más la comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | no | pendiente |
 | F5 | Despliegue reproducible y modo de PC intacto | Configuración de la carpeta del código, servicios, dependencias y README de despliegue | UAT-12, UAT-14, UAT-15 y UAT-18, más la comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | no | pendiente |
@@ -655,6 +655,20 @@ Entrada con el formato del validador; el detalle está en la línea anterior «C
 ### 2026-11-23 · Cierre de F1
 
 Fase intermedia. T-03 `b7cc635`, T-04 `b70b25d`, T-05 `af2050d`, T-06 `82b5411`, T-07 `f66f0f4`, todas hechas. (1) Verificar: Cuestionador *verificar* F1 conforme con condiciones, 0 bloqueantes; objeción 1 (restos `tools/t04_*`) cerrada con su borrado autorizado; objeción 2 (red y `.pio` de T-05) cerrada: el usuario confirma la red y autoriza borrar la `.pio` de la raíz; objeción 3 resuelta. (2) Probar: plan aprobado (`doc/pruebas/2026-11-23-panel-raspberry-arreglos/plan.md`); informe `informe-2026-11-23-135646.md`: APTO, 10 pasan, PF-08 aplazado (en entrega), 0 defectos. (3) Documentar: manual `doc/usuario/esp32-gif-visualizer.md` verificado (`check_manual.py` 0 avisos); funcional y técnico no se crean en F1 (sin cambio de comportamiento). (5) Desarrollo: grafo pendiente (`graphify update .`, el código cambió de ruta); versión sin subir en F1 (excepción C2). Decisiones del usuario: plantilla de PlatformIO sin rastrear en la raíz se deja. Escalera: sin decisiones automáticas. Siguiente: F2, T-08.
+
+### 2026-11-27 · Idea del usuario (fuera de alcance)
+
+Mejora anotada, no se implementa en este documento («solo arreglar»): orientación de la pancarta según la imagen. Si el PNG es más alto que ancho, la pancarta (slide) se desplaza en vertical; si es más ancho, en horizontal. Debe poder configurarse por imagen en el archivo de propiedades, igual que se configura hoy cada pancarta. Se retoma como petición nueva (análisis funcional) al terminar F6.
+
+### 2026-11-27 · Cierre de F2
+
+Fase intermedia. T-08 `e3a94b9`; T-09 a T-13 `5de8d2b`, todas hechas. Las cinco pruebas de caracterización llevan cabecera y su sha256 está anotado en T-13 (DT-10). En T-11 hay una desviación anotada: no hace falta cortar el bucle con una excepción.
+1. Verificar: sin tareas relevantes, no aplica el Cuestionador técnico.
+2. Probar: `informe-2026-11-27-100234.md` da APTO, con 11 pasan, PF-08 aplazado y 0 defectos; pytest da 30 pasan. El informe 100213 quedó INCOMPLETO porque PF-11 no estaba programado y es obsoleto.
+3. Documentar: el manual está verificado, cubre F2 y documenta 5de8d2b. `check_manual.py` da 0 errores y 0 avisos.
+4. Desarrollo: se corrige el comentario de `requirements-dev.txt` (trivial). El grafo sigue pendiente. La versión no sube (PA-1, excepción C2).
+
+Escalera: sin decisiones automáticas. Siguiente: F3, T-14. Antes, el usuario crea `.agentes/version.json`.
 
 ## Cambios
 
