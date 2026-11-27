@@ -72,7 +72,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 |---|---|---|---|---|---|
 | F0 | Fijar la línea base y los recuentos antes de mover nada | Nota F0-bis en la memoria de decisiones y documentos previos en un commit | Solo lectura; sin casos de prueba | no | cerrada |
 | F1 | Reorganizar el repositorio sin cambiar comportamiento | Árbol `esp32/`, `raspberry-panel/`, `archivo/`; duplicados eliminados; firmware compila igual | UAT-1 a UAT-4 (casos PF-n que preparará el Probador funcional) | no | cerrada |
-| F2 | Fijar con pruebas el comportamiento actual del panel | `raspberry-panel/tests/` con C-1 a C-4, huellas de las 12 pancartas y modo DEBUG, todo en verde sobre el código sin corregir | UAT-5 (casos PF-n que preparará el Probador funcional) | no | pendiente |
+| F2 | Fijar con pruebas el comportamiento actual del panel | `raspberry-panel/tests/` con C-1 a C-4, huellas de las 12 pancartas y modo DEBUG, todo en verde sobre el código sin corregir | UAT-5 (casos PF-n que preparará el Probador funcional) | no | en curso |
 | F3 | Un único log y toda caída registrada | Log único con las trazas de los 5 módulos y la excepción no capturada registrada; versión 1.0.0 declarada | UAT-6, UAT-13 y UAT-19, más la comprobación de `git log` sobre las pruebas de caracterización (DT-10) (casos PF-n que preparará el Probador funcional) | no | pendiente |
 | F4 | Todas las imágenes se muestran bien y un archivo roto no tumba el servicio | PNG y GIF de cualquier modo y tamaño se pintan dentro del panel; los rotos se omiten con su causa; N paneles | UAT-7 a UAT-11, más la comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | no | pendiente |
 | F5 | Despliegue reproducible y modo de PC intacto | Configuración de la carpeta del código, servicios, dependencias y README de despliegue | UAT-12, UAT-14, UAT-15 y UAT-18, más la comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | no | pendiente |
@@ -89,12 +89,12 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | T-05 | F1 | Mover el firmware ESP32 a esp32/ | programador-arduino | relevante | T-04 | hecha |
 | T-06 | F1 | Mover el panel de la Raspberry a raspberry-panel/ | programador-python | relevante | T-05 | hecha |
 | T-07 | F1 | Archivar los archivos sin copia | programador-python | relevante | T-06 | hecha |
-| T-08 | F2 | Declarar las dependencias de prueba | programador-python | normal | T-07 | pendiente |
-| T-09 | F2 | Caracterizar la matriz de LEDs y el color | programador-python | normal | T-08 | pendiente |
-| T-10 | F2 | Caracterizar la generación de frames | programador-python | normal | T-08 | pendiente |
-| T-11 | F2 | Caracterizar el pintado en la tira simulada | programador-python | normal | T-08 | pendiente |
-| T-12 | F2 | Fijar las huellas de las doce pancartas | programador-python | normal | T-10, T-11 | pendiente |
-| T-13 | F2 | Caracterizar el modo DEBUG de PC | programador-python | normal | T-08 | pendiente |
+| T-08 | F2 | Declarar las dependencias de prueba | programador-python | normal | T-07 | hecha |
+| T-09 | F2 | Caracterizar la matriz de LEDs y el color | programador-python | normal | T-08 | hecha |
+| T-10 | F2 | Caracterizar la generación de frames | programador-python | normal | T-08 | hecha |
+| T-11 | F2 | Caracterizar el pintado en la tira simulada | programador-python | normal | T-08 | hecha |
+| T-12 | F2 | Fijar las huellas de las doce pancartas | programador-python | normal | T-10, T-11 | hecha |
+| T-13 | F2 | Caracterizar el modo DEBUG de PC | programador-python | normal | T-08 | hecha |
 | T-14 | F3 | Declarar la versión 1.0.0 del panel | programador-python | normal | T-09, T-10, T-11, T-12, T-13 | pendiente |
 | T-15 | F3 | Unificar el registro del log | programador-python | relevante | T-14 | pendiente |
 | T-16 | F3 | Registrar toda excepción no capturada | programador-python | normal | T-15 | pendiente |
@@ -237,13 +237,13 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** existe `raspberry-panel/requirements-dev.txt` y un venv de Windows con Python 3.11 o superior desde el que `pytest` arranca sin librerías de hardware.
 - **Archivos:** crear `raspberry-panel/requirements-dev.txt` · no tocar `raspberry-panel/panel/`
 - **Hecho cuando:**
-  - [ ] El archivo contiene `Pillow>=9.1` y `pytest>=9.2,<10`, sin `rpi_ws281x` ni `adafruit-*`, y un comentario de cabecera con «Python 3.11 o superior».
-  - [ ] En un venv de Windows con Python 3.11 o superior, `py -3 -m pytest --version` da 9.x.
+  - [x] El archivo contiene `Pillow>=9.1` y `pytest>=9.2,<10`, sin `rpi_ws281x` ni `adafruit-*`, y un comentario de cabecera con «Python 3.11 o superior».
+  - [x] En un venv de Windows con Python 3.11 o superior, `py -3 -m pytest --version` da 9.x.
 - **Pruebas:** no aplica: declaración de dependencias
 - **Verificación:** manual · `py -3 -m pytest --version` dentro del venv con el archivo instalado
 - **Riesgo y autorización:** instalar paquetes es red y siempre se pregunta: lo hace el usuario (`py -3 -m venv` y `pip install -r raspberry-panel/requirements-dev.txt`) o lo autoriza para este encargo.
 - **Notas:** Python 3.11 o superior (RNF-8, PA-5 elevado en la arquitectura). `Pillow>=9.1` figura también en `requirements.txt` (T-28): es la excepción aceptada de DA-12 (PQ-2).
-- **Ejecución:** —
+- **Ejecución:** 2026-11-26 · Commit e3a94b9 «T-08: declarar las dependencias de prueba del panel (requirements-dev.txt) e ignorar .venv/»: crea raspberry-panel/requirements-dev.txt (Pillow>=9.1, pytest>=9.2,<10, cabecera con «Python 3.11 o superior», sin rpi_ws281x ni adafruit-*) y añade .venv/ al .gitignore raíz. venv en raspberry-panel/.venv (ignorado, comprobado con git check-ignore) creado con py -3 = Python 3.15.2; instalados pytest 9.2.0 y Pillow 13.0.0. Verificación: raspberry-panel/.venv/Scripts/python.exe -m pytest --version da «pytest 9.2.0» (se llamó al intérprete del venv por su ruta; no se comprobó si py -3 con el venv activado elige ese intérprete). raspberry-panel/panel/ sin tocar. Sin subir versión (excepción C2 a F2). Sin push.
 
 ### T-09 · Caracterizar la matriz de LEDs y el color
 
@@ -251,14 +251,14 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** hay pruebas que fijan lo que hace hoy `Panel.calculateMatrix` y `colourTuple` (C-1 y C-3), en verde sobre el código sin corregir.
 - **Archivos:** crear `raspberry-panel/tests/conftest.py` y `raspberry-panel/tests/test_caracterizacion_*.py` (los escribe el Probador funcional, no el programador) · no tocar `raspberry-panel/panel/`
 - **Hecho cuando:**
-  - [ ] C-1: con 24×18, 2 paneles, `LEFT` y primer LED abajo, la matriz es la esperada, guardada como dato dentro del `test_caracterizacion_*.py` (no se importa código antiguo).
-  - [ ] C-3: `colourTuple((255, 0, 0))` da `0xFF0000`.
-  - [ ] Las pruebas pasan sin `neopixel`, `board` ni `rpi_ws281x`.
+  - [x] C-1: con 24×18, 2 paneles, `LEFT` y primer LED abajo, la matriz es la esperada, guardada como dato dentro del `test_caracterizacion_*.py` (no se importa código antiguo).
+  - [x] C-3: `colourTuple((255, 0, 0))` da `0xFF0000`.
+  - [x] Las pruebas pasan sin `neopixel`, `board` ni `rpi_ws281x`.
 - **Pruebas:** no aplica: son pruebas de caracterización que pasan desde el primer momento (DT-10); las escribe el Probador funcional (modo pruebas unitarias)
 - **Verificación:** unitaria · `py -3 -m pytest raspberry-panel/tests`: todas pasan
 - **Riesgo y autorización:** ninguno; no se toca código de producción. Importar `Panel` crea `animation_panel.log` en `raspberry-panel/panel/` hasta T-15 (ignorado por `*.log`).
 - **Notas:** `conftest.py` añade `raspberry-panel/panel` a `sys.path` (DA-13). El programador-python solo ejecuta la verificación y marca la tarea. Los datos esperados van dentro de los `test_caracterizacion_*.py`.
-- **Ejecución:** —
+- **Ejecución:** 2026-11-27 · Pruebas escritas por el Probador funcional en raspberry-panel/tests/conftest.py y test_caracterizacion_matriz_pintado.py (C-1 con la matriz esperada como dato dentro de la prueba, C-3 colourTuple((255,0,0)) == 0xFF0000); conftest añade raspberry-panel/panel a sys.path y simula la tira con HARDWARE_AVAILABLE, LedStrip y time.sleep. Verificación: raspberry-panel/.venv/Scripts/python.exe -m pytest raspberry-panel/tests da 30 passed en Windows sin neopixel, board ni rpi_ws281x (se llamó al intérprete del venv por su ruta, como en T-08). raspberry-panel/panel/ y las pruebas sin tocar por el programador. Sin subir versión (C2). Sin push.
 
 ### T-10 · Caracterizar la generación de frames
 
@@ -266,13 +266,13 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** hay una prueba que fija lo que hace hoy `generateFrames` con una pancarta (C-2), en verde sobre el código sin corregir.
 - **Archivos:** crear o ampliar `raspberry-panel/tests/test_caracterizacion_*.py` (lo escribe el Probador funcional) · no tocar `raspberry-panel/panel/`
 - **Hecho cuando:**
-  - [ ] C-2: una imagen de 408×18 con panel de 48 de ancho da 73 frames de 48×18 y 250 ms por frame con `velocidad` 0,25.
-  - [ ] La imagen se sintetiza en `tmp_path`.
+  - [x] C-2: una imagen de 408×18 con panel de 48 de ancho da 73 frames de 48×18 y 250 ms por frame con `velocidad` 0,25.
+  - [x] La imagen se sintetiza en `tmp_path`.
 - **Pruebas:** no aplica: caracterización que pasa desde el primer momento (DT-10)
 - **Verificación:** unitaria · `py -3 -m pytest raspberry-panel/tests`: todas pasan
 - **Riesgo y autorización:** ninguno
 - **Notas:** RN-1: 5 px por frame, y se generan frames mientras `x + ancho_recorte ≤ ancho_imagen`.
-- **Ejecución:** —
+- **Ejecución:** 2026-11-27 · Prueba escrita por el Probador funcional en raspberry-panel/tests/test_caracterizacion_frames.py: C-2, una imagen sintetizada en tmp_path de 408x18 con panel de 48 de ancho da 73 frames de 48x18 y frame_durations [250]*73 con velocidad 0,25; además fija el número de frames en los límites de RN-1. Verificación: raspberry-panel/.venv/Scripts/python.exe -m pytest raspberry-panel/tests da 30 passed. raspberry-panel/panel/ y las pruebas sin tocar por el programador. Sin push.
 
 ### T-11 · Caracterizar el pintado en la tira simulada
 
@@ -280,13 +280,13 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** hay una prueba que fija a qué LED llega cada píxel de un frame (C-4), con una tira simulada, en verde sobre el código sin corregir.
 - **Archivos:** crear o ampliar `raspberry-panel/tests/test_caracterizacion_*.py` (lo escribe el Probador funcional) · no tocar `raspberry-panel/panel/`
 - **Hecho cuando:**
-  - [ ] C-4: con un frame de 48×18, cada píxel `(x, y)` llega al LED `matriz[y*48+x]` de la tira simulada y el negro puro `(0,0,0)` no se pinta.
-  - [ ] La tira se simula con `monkeypatch` sobre `HARDWARE_AVAILABLE`, `LedStrip` y `time.sleep` de `AnimationServer`, y el bucle se corta con una excepción tras una vuelta.
+  - [x] C-4: con un frame de 48×18, cada píxel `(x, y)` llega al LED `matriz[y*48+x]` de la tira simulada y el negro puro `(0,0,0)` no se pinta.
+  - [x] La tira se simula con `monkeypatch` sobre `HARDWARE_AVAILABLE`, `LedStrip` y `time.sleep` de `AnimationServer`, y el bucle se corta con una excepción tras una vuelta.
 - **Pruebas:** no aplica: caracterización que pasa desde el primer momento (DT-10)
 - **Verificación:** unitaria · `py -3 -m pytest raspberry-panel/tests`: todas pasan
 - **Riesgo y autorización:** ninguno
 - **Notas:** el contrato con las pruebas es `HARDWARE_AVAILABLE`, el atributo `LedStrip` (con `fill`, `__setitem__` y `show`) y el uso de `time.sleep` a través del módulo `time` (DA-13).
-- **Ejecución:** —
+- **Ejecución:** 2026-11-27 · Pruebas escritas por el Probador funcional en raspberry-panel/tests/test_caracterizacion_matriz_pintado.py (C-4) con la tira simulada de conftest.py (monkeypatch sobre HARDWARE_AVAILABLE, el atributo LedStrip con fill, __setitem__ y show, y time.sleep del módulo de AnimationServer): con un frame de 48x18 cada píxel (x, y) llega al LED matriz[y*48+x], el negro puro (0,0,0) no se pinta, cada frame parte de la tira apagada y las pausas son las duraciones. Desviación respecto a la ficha: startAnimation recorre los frames una vez y vuelve, así que C-4 no necesita cortar el bucle con una excepción; la excepción de corte tras una vuelta se usa en la prueba del bucle de MainClass (T-13). Verificación: raspberry-panel/.venv/Scripts/python.exe -m pytest raspberry-panel/tests da 30 passed. raspberry-panel/panel/ y las pruebas sin tocar por el programador. Sin push.
 
 ### T-12 · Fijar las huellas de las doce pancartas
 
@@ -294,14 +294,14 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** hay una huella de lo que llega a cada uno de los 864 LED en cada frame de `banner1.png` a `banner12.png`, y sus frames y duraciones coinciden con el log de diciembre de 2025, para detectar cualquier cambio de color o de tiempo.
 - **Archivos:** crear o ampliar `raspberry-panel/tests/test_caracterizacion_*.py` (lo escribe el Probador funcional) · no tocar `raspberry-panel/panel/`
 - **Hecho cuando:**
-  - [ ] Para cada banner, la prueba guarda dentro del `test_caracterizacion_*.py` una huella (p. ej. sha256 de la secuencia de valores por LED, con `colourTuple` o 0 si no se pinta) calculada con la tira simulada.
-  - [ ] El número de frames de cada banner es igual al de las líneas «Generados N frames» del log archivado en `archivo/raspberry-panel/animation_panel.log`, tomando solo las sesiones con ancho total 48 (sin la primera, de 2025-12-06 15:59 a 16:01, que da 77 en `banner1` frente a 73); la duración es `velocidad` × 1000 (de la línea «Imagen : …»). Si una pancarta tiene más de un valor en las sesiones elegidas, se para y se pregunta.
-  - [ ] El modo de cada banner (`Image.open(p).mode`) queda anotado; un banner que hoy no se puede pintar (paleta) se señala y no cuenta como cambio.
+  - [x] Para cada banner, la prueba guarda dentro del `test_caracterizacion_*.py` una huella (p. ej. sha256 de la secuencia de valores por LED, con `colourTuple` o 0 si no se pinta) calculada con la tira simulada.
+  - [x] El número de frames de cada banner es igual al de las líneas «Generados N frames» del log archivado en `archivo/raspberry-panel/animation_panel.log`, tomando solo las sesiones con ancho total 48 (sin la primera, de 2025-12-06 15:59 a 16:01, que da 77 en `banner1` frente a 73); la duración es `velocidad` × 1000 (de la línea «Imagen : …»). Si una pancarta tiene más de un valor en las sesiones elegidas, se para y se pregunta.
+  - [x] El modo de cada banner (`Image.open(p).mode`) queda anotado; un banner que hoy no se puede pintar (paleta) se señala y no cuenta como cambio.
 - **Pruebas:** no aplica: caracterización que pasa desde el primer momento (DT-10)
 - **Verificación:** unitaria · `py -3 -m pytest raspberry-panel/tests`: todas pasan sobre el código sin corregir; `grep` del log archivado por pancarta en esas sesiones: un solo valor por banner
 - **Riesgo y autorización:** ninguno. Si un banner da error de paleta hoy, queda señalado y se informa; no se corrige aquí.
 - **Notas:** si T-01 no pudo registrar los modos por falta de Pillow, se registran aquí. Esta huella es la referencia «antes» de RF-10 (T-17).
-- **Ejecución:** —
+- **Ejecución:** 2026-11-27 · Prueba escrita por el Probador funcional en raspberry-panel/tests/test_caracterizacion_pancartas.py: para banner1.png a banner12.png, con el panel real 24x18 x 2 (LEFT, BOTTOM) y velocidad 0,25, guarda el modo PIL, el número de frames y el sha256 de lo que llega a los 864 LED en cada frame (colourTuple o 0 si no se pinta, enteros de 32 bits little-endian) con la tira simulada. Modos: todos RGB salvo banner6, que es RGBA (se pinta hoy; su huella puede cambiar en T-17, ya previsto); ninguno en paleta. Frames: 73, 45, 56, 67, 52, 113, 73, 113, 113, 113, 73 y 151, todos a 250 ms. Verificación: pytest da 30 passed; contraste con el log archivado archivo/raspberry-panel/animation_panel.log (awk de solo lectura sobre las sesiones con wp = 48, que excluye la primera, de ancho 24): un solo valor de frames y de velocidad (0.25s) por pancarta, igual al de la prueba. raspberry-panel/panel/ y las pruebas sin tocar por el programador. Sin push.
 
 ### T-13 · Caracterizar el modo DEBUG de PC
 
@@ -309,13 +309,13 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** hay una prueba que fija que con `DEBUG` = 1 `startAnimationTest` abre una ventana por frame escalado ×10, en verde sobre el código sin corregir.
 - **Archivos:** crear o ampliar `raspberry-panel/tests/test_caracterizacion_*.py` (lo escribe el Probador funcional) · no tocar `raspberry-panel/panel/`
 - **Hecho cuando:**
-  - [ ] Para una imagen conocida, `startAnimationTest` muestra una ventana por frame y la imagen mostrada mide el frame ×10 (con `Image.show` o el equivalente simulado, sin abrir ventanas reales).
-  - [ ] La prueba pasa en Windows sin librerías de hardware.
+  - [x] Para una imagen conocida, `startAnimationTest` muestra una ventana por frame y la imagen mostrada mide el frame ×10 (con `Image.show` o el equivalente simulado, sin abrir ventanas reales).
+  - [x] La prueba pasa en Windows sin librerías de hardware.
 - **Pruebas:** no aplica: caracterización que pasa desde el primer momento (DT-10, DT-12)
 - **Verificación:** unitaria · `py -3 -m pytest raspberry-panel/tests`: todas pasan
 - **Riesgo y autorización:** ninguno. La comprobación visual de la ventana real la hace el usuario en la verificación de F5 (UAT-18).
 - **Notas:** va antes de los arreglos porque RF-7, RF-8, RF-10 y la rotación del log tocan código que ese modo usa (RI-9). Al cerrar esta tarea se anota en «Ejecución» el sha256 de los `test_caracterizacion_*.py` (T-09 a T-13) y cada rojo desde T-15 los lista en `--pruebas` (DT-10).
-- **Ejecución:** —
+- **Ejecución:** 2026-11-27 · Pruebas escritas por el Probador funcional en raspberry-panel/tests/test_caracterizacion_debug.py: con una pancarta conocida de 108x18 (13 frames), startAnimationTest muestra una ventana por frame y cada imagen mostrada mide el frame x10, con Image.show simulado (sin ventanas reales); además fija que con debug=1 MainClass usa startAnimationTest y no llama a testPanels ni a startAnimation (el bucle se corta con una excepción tras una vuelta). Verificación: raspberry-panel/.venv/Scripts/python.exe -m pytest raspberry-panel/tests da 30 passed en Windows sin librerías de hardware. Huellas congeladas (DT-10), sha256 comprobados con sha256sum tras añadir el Probador la cabecera de auditoría: conftest.py 102dd148cd9f6910f4706aec00c832175182a96192821d41c877e0d97f104496 · test_caracterizacion_debug.py b55412436c2bfa30ef139090b855344a63d2b3928a54919f6d69460ee703ca62 · test_caracterizacion_frames.py 3800b508344fc2498b13056253a19b7eba820c130cb9b628433705a1f3d0b4e5 · test_caracterizacion_matriz_pintado.py 86f762359fa052d8d4da5c2f7d985bd3e496df66cf1172bcc19c33c67a8934a2 · test_caracterizacion_pancartas.py 6a7a12e5bde0fc502715729e81f0c4940bb4ac92b82f2763a89b0b2883b2c064. Cada rojo desde T-15 los lista en --pruebas. raspberry-panel/panel/ y las pruebas sin tocar por el programador. Sin push.
 
 ### T-14 · Declarar la versión 1.0.0 del panel
 
