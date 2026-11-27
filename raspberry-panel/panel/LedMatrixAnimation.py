@@ -1,4 +1,7 @@
 # -*- coding: utf-8 -*-
+# Versión: 1.0.0
+# Última modificación: 2026-11-27 13:12 +01:00
+# Función: punto de entrada del panel LED; lee la configuración y lanza las animaciones de las pancartas (o el modo DEBUG).
 # This is a sample Python script.
 
 # Press Mayús+F10 to execute it or replace it with your code.
@@ -13,6 +16,12 @@ from AnimationServer import AnimationServer
 from Config import Config
 from Panel import Panel
 import glob
+
+# Versión y fecha del producto (SemVer 2.0.0 e ISO 8601), DA-14. Sirven
+# para identificar la entrega del panel; las sincroniza tools/version.py
+# con la línea de versión de raspberry-panel/README.md.
+__version__ = "1.0.0"
+__date__ = "2026-11-27"
 
 # Configurar logger
 logger = logging.getLogger(__name__)

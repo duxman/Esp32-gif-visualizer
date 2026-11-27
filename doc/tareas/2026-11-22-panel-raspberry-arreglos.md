@@ -73,7 +73,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | F0 | Fijar la línea base y los recuentos antes de mover nada | Nota F0-bis en la memoria de decisiones y documentos previos en un commit | Solo lectura; sin casos de prueba | no | cerrada |
 | F1 | Reorganizar el repositorio sin cambiar comportamiento | Árbol `esp32/`, `raspberry-panel/`, `archivo/`; duplicados eliminados; firmware compila igual | UAT-1 a UAT-4 (casos PF-n que preparará el Probador funcional) | no | cerrada |
 | F2 | Fijar con pruebas el comportamiento actual del panel | `raspberry-panel/tests/` con C-1 a C-4, huellas de las 12 pancartas y modo DEBUG, todo en verde sobre el código sin corregir | UAT-5 (casos PF-n que preparará el Probador funcional) | no | cerrada |
-| F3 | Un único log y toda caída registrada | Log único con las trazas de los 5 módulos y la excepción no capturada registrada; versión 1.0.0 declarada | UAT-6, UAT-13 y UAT-19, más la comprobación de `git log` sobre las pruebas de caracterización (DT-10) (casos PF-n que preparará el Probador funcional) | no | pendiente |
+| F3 | Un único log y toda caída registrada | Log único con las trazas de los 5 módulos y la excepción no capturada registrada; versión 1.0.0 declarada | UAT-6, UAT-13 y UAT-19, más la comprobación de `git log` sobre las pruebas de caracterización (DT-10) (casos PF-n que preparará el Probador funcional) | no | en curso |
 | F4 | Todas las imágenes se muestran bien y un archivo roto no tumba el servicio | PNG y GIF de cualquier modo y tamaño se pintan dentro del panel; los rotos se omiten con su causa; N paneles | UAT-7 a UAT-11, más la comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | no | pendiente |
 | F5 | Despliegue reproducible y modo de PC intacto | Configuración de la carpeta del código, servicios, dependencias y README de despliegue | UAT-12, UAT-14, UAT-15 y UAT-18, más la comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | no | pendiente |
 | F6 | Documentación vigente y comprobación final en la Pi | READMEs, documento de diseño actualizado y UAT en la Pi | UAT-16 y UAT-17 (con un GIF animado mayor que el panel y un GIF de 1 frame en la Pi) más la regresión de F1 a F5 (casos PF-n que preparará el Probador funcional) | sí | pendiente |
@@ -95,7 +95,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | T-11 | F2 | Caracterizar el pintado en la tira simulada | programador-python | normal | T-08 | hecha |
 | T-12 | F2 | Fijar las huellas de las doce pancartas | programador-python | normal | T-10, T-11 | hecha |
 | T-13 | F2 | Caracterizar el modo DEBUG de PC | programador-python | normal | T-08 | hecha |
-| T-14 | F3 | Declarar la versión 1.0.0 del panel | programador-python | normal | T-09, T-10, T-11, T-12, T-13 | pendiente |
+| T-14 | F3 | Declarar la versión 1.0.0 del panel | programador-python | normal | T-09, T-10, T-11, T-12, T-13 | por verificar |
 | T-15 | F3 | Unificar el registro del log | programador-python | relevante | T-14 | pendiente |
 | T-16 | F3 | Registrar toda excepción no capturada | programador-python | normal | T-15 | pendiente |
 | T-17 | F4 | Convertir toda imagen a RGB sobre negro | programador-python | normal | T-16 | pendiente |
@@ -323,15 +323,15 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** el panel tiene versión SemVer y fecha en los sitios que `tools/version.py` sincroniza, y un CHANGELOG (DA-14).
 - **Archivos:** modificar `raspberry-panel/panel/LedMatrixAnimation.py` (añadir `__version__ = "1.0.0"` y `__date__ = "AAAA-MM-DD"`) · crear `raspberry-panel/README.md` (solo título y la línea `**Versión:** 1.0.0 · **Fecha:** AAAA-MM-DD`; T-30 lo completa) · crear `raspberry-panel/CHANGELOG.md` con `## [1.0.0] - AAAA-MM-DD` · no tocar nada más
 - **Hecho cuando:**
-  - [ ] `LedMatrixAnimation.py` define `__version__` y `__date__`, sin usarlas en otro sitio ni registrarlas en el log.
-  - [ ] `raspberry-panel/README.md` tiene la línea de versión con el formato exacto de DA-14.
-  - [ ] `CHANGELOG.md` tiene la entrada `## [1.0.0] - AAAA-MM-DD`.
+  - [x] `LedMatrixAnimation.py` define `__version__` y `__date__`, sin usarlas en otro sitio ni registrarlas en el log.
+  - [x] `raspberry-panel/README.md` tiene la línea de versión con el formato exacto de DA-14.
+  - [x] `CHANGELOG.md` tiene la entrada `## [1.0.0] - AAAA-MM-DD`.
   - [ ] Con `.agentes/version.json` creado por el usuario, `py -3 tools/version.py --check` da que los sitios coinciden y que el CHANGELOG tiene la entrada.
 - **Pruebas:** no aplica: constantes de versión sin comportamiento
 - **Verificación:** manual · `py -3 tools/version.py --check`; `py -3 -m pytest raspberry-panel/tests` sigue en verde
 - **Riesgo y autorización:** el programador no puede crear `.agentes/version.json` (zona protegida): lo crea el usuario con los dos sitios (la constante `__version__` y `__date__` de `LedMatrixAnimation.py` y la línea del README) y las expresiones de DA-14; el último criterio queda a la espera de ese paso. Necesita `py -3 tools/version.py`.
 - **Notas:** la fecha es la del día de la tarea (ISO 8601). Los commits de F1 siguen con la excepción C2; desde esta tarea cada commit sube al menos PATCH y la fecha con `py -3 tools/version.py --write`. El ESP32 queda sin sitio en `version.json` (RG-15).
-- **Ejecución:** —
+- **Ejecución:** 2026-11-27 · Añadidos __version__ = "1.0.0" y __date__ = "2026-11-27" en raspberry-panel/panel/LedMatrixAnimation.py (sin usarlas ni registrarlas en el log; se añadió la cabecera de auditoría, estampada con check_cabecera.py --estampar); creados raspberry-panel/README.md (título y línea de versión de DA-14) y raspberry-panel/CHANGELOG.md con ## [1.0.0] - 2026-11-27. Criterios 1 a 3 marcados. Comprobado con grep que versión 1.0.0 y fecha 2026-11-27 coinciden en __version__/__date__, la línea del README y el CHANGELOG. pytest raspberry-panel/tests: 30 passed. Criterio 4 (py -3 tools/version.py --check) a la espera de que el usuario cree .agentes/version.json (bitácora 2026-11-27, decisión del usuario); el gestor no deja marcar hecha con un criterio sin marcar, así que la tarea queda en por verificar. Sin push.
 
 ### T-15 · Unificar el registro del log
 
@@ -669,6 +669,14 @@ Fase intermedia. T-08 `e3a94b9`; T-09 a T-13 `5de8d2b`, todas hechas. Las cinco 
 4. Desarrollo: se corrige el comentario de `requirements-dev.txt` (trivial). El grafo sigue pendiente. La versión no sube (PA-1, excepción C2).
 
 Escalera: sin decisiones automáticas. Siguiente: F3, T-14. Antes, el usuario crea `.agentes/version.json`.
+
+### 2026-11-27 · Decisión del usuario: seguir sin version.json
+
+El usuario trabaja en remoto y no puede crear `.agentes/version.json` («podemos hacerlo sin ese paso»). Se decide lo siguiente:
+- **T-14** se hace con sus tres primeros criterios. El cuarto (`tools/version.py --check`) queda pendiente hasta que el usuario cree el archivo.
+- **Hasta entonces**, cada commit sube versión y fecha a mano en los dos sitios a la vez (`__version__` y `__date__` de `LedMatrixAnimation.py`, y la línea del README) y añade su entrada al CHANGELOG.
+- **Cuando exista el archivo**, `--check` verifica todo lo acumulado.
+- **Riesgo aceptado:** que los dos sitios se desincronicen sin que la herramienta lo detecte. El programador lo comprueba con `grep` en cada commit.
 
 ## Cambios
 
