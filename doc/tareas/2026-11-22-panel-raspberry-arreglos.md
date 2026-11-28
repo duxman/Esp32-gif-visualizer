@@ -96,7 +96,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | T-12 | F2 | Fijar las huellas de las doce pancartas | programador-python | normal | T-10, T-11 | hecha |
 | T-13 | F2 | Caracterizar el modo DEBUG de PC | programador-python | normal | T-08 | hecha |
 | T-14 | F3 | Declarar la versión 1.0.0 del panel | programador-python | normal | T-09, T-10, T-11, T-12, T-13 | hecha |
-| T-15 | F3 | Unificar el registro del log | programador-python | relevante | T-14 | por verificar |
+| T-15 | F3 | Unificar el registro del log | programador-python | relevante | T-14 | hecha |
 | T-16 | F3 | Registrar toda excepción no capturada | programador-python | normal | T-15 | pendiente |
 | T-17 | F4 | Convertir toda imagen a RGB sobre negro | programador-python | normal | T-16 | pendiente |
 | T-18 | F4 | Mostrar un GIF no animado como imagen estática | programador-python | normal | T-17 | pendiente |
