@@ -97,7 +97,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | T-13 | F2 | Caracterizar el modo DEBUG de PC | programador-python | normal | T-08 | hecha |
 | T-14 | F3 | Declarar la versión 1.0.0 del panel | programador-python | normal | T-09, T-10, T-11, T-12, T-13 | hecha |
 | T-15 | F3 | Unificar el registro del log | programador-python | relevante | T-14 | hecha |
-| T-16 | F3 | Registrar toda excepción no capturada | programador-python | normal | T-15 | pendiente |
+| T-16 | F3 | Registrar toda excepción no capturada | programador-python | normal | T-15 | por verificar |
 | T-17 | F4 | Convertir toda imagen a RGB sobre negro | programador-python | normal | T-16 | pendiente |
 | T-18 | F4 | Mostrar un GIF no animado como imagen estática | programador-python | normal | T-17 | pendiente |
 | T-19 | F4 | Reducir al panel los GIF mayores | programador-python | normal | T-18 | pendiente |
@@ -355,15 +355,15 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** cualquier excepción no prevista deja su traza en `animation_panel.log` antes de que el proceso termine con código 1 (DA-4).
 - **Archivos:** modificar `raspberry-panel/panel/LedMatrixAnimation.py` · no tocar otros módulos
 - **Hecho cuando:**
-  - [ ] Dentro de `main()`, todo el cuerpo va en `try:` / `except Exception: logger.exception(...)` / `raise`.
-  - [ ] Con `Config` parcheado para fallar (falta de archivo o de clave), `main()` deja una línea ERROR con la traza completa en el log y relanza la excepción (código de salida 1, error por stderr).
-  - [ ] Con una tira simulada que lanza al pintar, el log tiene ERROR con la traza y la excepción se propaga.
-  - [ ] `KeyboardInterrupt` y `SystemExit` no generan esa línea.
+  - [x] Dentro de `main()`, todo el cuerpo va en `try:` / `except Exception: logger.exception(...)` / `raise`.
+  - [x] Con `Config` parcheado para fallar (falta de archivo o de clave), `main()` deja una línea ERROR con la traza completa en el log y relanza la excepción (código de salida 1, error por stderr).
+  - [x] Con una tira simulada que lanza al pintar, el log tiene ERROR con la traza y la excepción se propaga.
+  - [x] `KeyboardInterrupt` y `SystemExit` no generan esa línea.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-16`; `py -3 -m pytest raspberry-panel/tests`
 - **Riesgo y autorización:** ninguno de borrado. Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
 - **Notas:** `startAnimation` y `testPanels` siguen tragándose `KeyboardInterrupt` por dentro: no se toca (RS-2). Con `Restart=always` systemd relanza a los 10 s con cualquier código.
-- **Ejecución:** —
+- **Ejecución:** 2026-12-05 · main() de LedMatrixAnimation.py envuelve todo su cuerpo en try / except Exception con logger.exception(...) y raise (DA-4); docstring ampliado. Sin tocar otros módulos. tdd.py verde registrado (doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-16.json), pruebas intactas; pytest raspberry-panel/tests: 72 passed. Versión 1.0.2 y fecha 2026-12-05 subidas a mano (sin .agentes/version.json) en __version__/__date__, README y CHANGELOG; coincidencia comprobada. check_cabecera 0 errores (estampada). check_documentacion_codigo: 2 errores previos de código heredado (docstring de módulo y de MainClass), fuera de alcance. Sin push.
 
 ### T-17 · Convertir toda imagen a RGB sobre negro
 
@@ -676,6 +676,15 @@ El usuario trabaja en remoto y no puede crear `.agentes/version.json` («podemos
 - **Hasta entonces**, cada commit sube versión y fecha a mano en los dos sitios a la vez (`__version__` y `__date__` de `LedMatrixAnimation.py`, y la línea del README) y añade su entrada al CHANGELOG.
 - **Cuando exista el archivo**, `--check` verifica todo lo acumulado.
 - **Riesgo aceptado:** que los dos sitios se desincronicen sin que la herramienta lo detecte. El programador lo comprueba con `grep` en cada commit.
+
+### 2026-12-05 · Datos de la Pi (PA-2) y confirmación del usuario
+
+Salida pasada por el usuario desde la Pi (RP2), de solo lectura:
+- Python 3.13.5 y Pillow 12.0.0: se cumple el requisito previo de T-19.
+- El panel no está instalado: no hay `panel.service` (`User=` vacío), ni crontab de `pi` ni de root, ni `/etc/rc.local`, ni proceso de Python en marcha.
+- No hay servicio de apagado previo y `sudo -l` da `(ALL) NOPASSWD: ALL`: se cumple el requisito previo de T-27.
+- El usuario confirma («sí a las dos») que es una instalación nueva, con los archivos del repositorio al terminar F5, y que el servicio se ejecuta como `pi`: T-26 sigue como está escrita.
+- Avisado al usuario: `pi` conserva la contraseña por defecto con SSH activado; debe cambiarla.
 
 ## Cambios
 

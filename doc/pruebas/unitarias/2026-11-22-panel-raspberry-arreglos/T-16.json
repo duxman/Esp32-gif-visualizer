@@ -1,0 +1,55 @@
+{
+  "tarea": "T-16",
+  "documento": "doc/tareas/2026-11-22-panel-raspberry-arreglos.md",
+  "rojo": {
+    "fecha": "2026-12-05T20:39:49",
+    "orden": [
+      "raspberry-panel\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 1,
+    "revision": "hecha",
+    "pruebas": [
+      {
+        "ruta": "raspberry-panel/tests/test_t16_excepciones_log.py",
+        "sha256": "4e3cb922d38f6b25e8c023eda9b8c321dd9352411c61c92b0159db1b07defce6"
+      },
+      {
+        "ruta": "raspberry-panel/tests/conftest.py",
+        "sha256": "102dd148cd9f6910f4706aec00c832175182a96192821d41c877e0d97f104496"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_debug.py",
+        "sha256": "b55412436c2bfa30ef139090b855344a63d2b3928a54919f6d69460ee703ca62"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_frames.py",
+        "sha256": "3800b508344fc2498b13056253a19b7eba820c130cb9b628433705a1f3d0b4e5"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_matriz_pintado.py",
+        "sha256": "86f762359fa052d8d4da5c2f7d985bd3e496df66cf1172bcc19c33c67a8934a2"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_pancartas.py",
+        "sha256": "6a7a12e5bde0fc502715729e81f0c4940bb4ac92b82f2763a89b0b2883b2c064"
+      }
+    ],
+    "salida": "_misma_excepcion[excepcion3]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_config_que_falla_deja_error_con_traza_y_relanza_la_misma_excepcion[excepcion4]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_una_excepcion_deja_una_sola_linea_error\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_config_real_defectuosa_deja_error_con_traza_y_relanza[falta]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_config_real_defectuosa_deja_error_con_traza_y_relanza[vacio]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_config_real_defectuosa_deja_error_con_traza_y_relanza[truncado]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_config_real_defectuosa_deja_error_con_traza_y_relanza[lista]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_config_real_defectuosa_deja_error_con_traza_y_relanza[sin-claves]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_config_real_defectuosa_deja_error_con_traza_y_relanza[sin-velocidad]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_tira_que_lanza_al_pintar_deja_error_con_traza_y_la_excepcion_se_propaga[test-de-paneles]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_tira_que_lanza_al_pintar_deja_error_con_traza_y_la_excepcion_se_propaga[animacion]\nFAILED raspberry-panel/tests/test_t16_excepciones_log.py::test_proceso_con_excepcion_sale_con_codigo_1_traza_por_stderr_y_error_en_el_log\n17 failed, 55 passed in 1.46s\n"
+  },
+  "verde": {
+    "fecha": "2026-12-05T20:41:33",
+    "orden": [
+      "raspberry-panel\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 0,
+    "pruebas_intactas": true
+  }
+}

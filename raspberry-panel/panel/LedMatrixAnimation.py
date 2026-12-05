@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
-# Versión: 1.0.1
-# Última modificación: 2026-11-27 15:35 +01:00
-# Función: punto de entrada del panel LED; configura el log único (DA-3), lee la configuración y lanza las animaciones de las pancartas (o el modo DEBUG).
+# Versión: 1.0.2
+# Última modificación: 2026-12-05 20:41 +01:00
+# Función: punto de entrada del panel LED; configura el log único (DA-3), lee la configuración, lanza las animaciones de las pancartas (o el modo DEBUG) y registra toda excepción no capturada antes de salir (DA-4).
 # This is a sample Python script.
 
 # Press Mayús+F10 to execute it or replace it with your code.
@@ -20,8 +20,8 @@ import glob
 # Versión y fecha del producto (SemVer 2.0.0 e ISO 8601), DA-14. Sirven
 # para identificar la entrega del panel; las sincroniza tools/version.py
 # con la línea de versión de raspberry-panel/README.md.
-__version__ = "1.0.1"
-__date__ = "2026-11-27"
+__version__ = "1.0.2"
+__date__ = "2026-12-05"
 
 # Configuración única del log del panel (DA-3, RF-6, RF-13). Un solo gestor
 # con rotación por tamaño en el logger raíz recoge las trazas de todos los
@@ -189,16 +189,27 @@ def main():
     The function serves as the primary entry point and orchestrates the startup
     sequence of the LED Matrix Animation system.
 
+    Any unexpected exception is written to the log with its full traceback
+    and re-raised, so the process ends with exit code 1 and the error also
+    reaches stderr (DA-4, RF-19). KeyboardInterrupt and SystemExit are not
+    Exception subclasses: they pass through without an ERROR line.
+
     Raises:
         FileNotFoundError: If 'configuracion.json' is not found
         JSONDecodeError: If the configuration file is not valid JSON
         Exception: Any exceptions raised during MainClass initialization or startup
     """
-    config = Config("configuracion.json")
-    logger.info("config loaded")
-    main = MainClass(config)
-    logger.info("main initialized")
-    main.start()
+    try:
+        config = Config("configuracion.json")
+        logger.info("config loaded")
+        main = MainClass(config)
+        logger.info("main initialized")
+        main.start()
+    except Exception:
+        # Deja la traza en animation_panel.log antes de terminar y relanza
+        # la misma excepción para que el proceso salga con código 1 (DA-4).
+        logger.exception("Unhandled exception, the panel stops")
+        raise
 
 if __name__ == '__main__':
     # Primero el log único (DA-3); después, el programa.
