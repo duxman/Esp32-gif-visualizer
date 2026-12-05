@@ -160,7 +160,13 @@
 - **Pasos:** `git log --oneline -- raspberry-panel/tests/test_caracterizacion_*.py raspberry-panel/tests/conftest.py` y `git status --porcelain` de esas rutas.
 - **Resultado esperado:** solo el commit de F2 (o el de T-14 si PA-1 amplía C2) y estado vacío.
 
-### PF-13 a PF-36
+### PF-13 a PF-17 · Cómo se ejecutan (F3)
+
+- **Precondiciones:** T-14 a T-16 hechas; venv con `requirements-dev.txt`.
+- **Pasos:** el script arranca `LedMatrixAnimation.py` como programa en una copia temporal del panel, con `neopixel`, `board` y `time.sleep` simulados y la ruta fija `/home/pi/panel/` redirigida a la copia. Tras 20 `show()` el panel se da por vivo (código 42). «Colgado» es no terminar ni seguir pintando en 30 s.
+- **Resultado esperado:** el de la tabla de casos. PF-14 añade que un log ya en 26 214 400 B rota a `.1`.
+
+### PF-18 a PF-36
 
 Se detallan paso a paso al abrir su fase, a partir del código y las pruebas que esa fase deja (la tabla ya fija qué se ataca y de dónde sale el esperado). Todas se comprueban con la tira simulada y `time.sleep` simulado, salvo las marcadas manual, mixta o aceptación (PF-34, PF-35, PF-36), que hace el usuario con el script guiándole o con `--respuestas`. En PF-36, UAT-17, el usuario antes ejecuta `systemctl show panel -p User` y debe dar `pi`; si no, se para y se pregunta (análisis UAT-17).
 
@@ -211,3 +217,4 @@ Se detallan paso a paso al abrir su fase, a partir del código y las pruebas que
 | 2026-11-23 | Ronda 1 del Cuestionador incorporada: PF-37 nuevo; PF-06 en mutación; `--no-index` en PF-02; PF-10 rehecho (E-8); PF-08 «en entrega» y sin red; PF-07 sin bloqueo; esperados de PF-16, PF-17 y PF-26 coherentes con RF-19; PF-33 y PF-36 ampliados; comprobación vacía de PF-05 quitada. Total 37 casos | Acta del Cuestionador, ronda 1 |
 | 2026-11-23 | Plan aprobado por el usuario. P-1 y P-2 resueltas; PF-25 sin referencia a P-1 | Respuesta del usuario vía Orquestador |
 | 2026-11-23 | PF-16 y PF-17: el esperado pasa de «error claro que dice qué valor está mal» a «traza de la excepción en el log (RF-19, T-16), código 1 y sin colgarse en 30 s»; no se exige nombrar la clave. Sin RF nuevo ni refaseo | Decisión del usuario («basta la traza») vía Orquestador |
+| 2026-12-05 | Al abrir F3: programados PF-12 a PF-17 y detallados sus pasos; los esperados no cambian | Encargo del Orquestador, modo ejecutar |

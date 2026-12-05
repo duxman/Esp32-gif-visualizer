@@ -1,13 +1,12 @@
 #!/usr/bin/env python3
 """Pruebas funcionales: Panel Raspberry Pi, reorganización y arreglos.
 
-Versión: 1.0.0
-Fecha: 2026-11-23 11:25 +01:00
-Función: ejecuta los casos PF-n del plan de pruebas funcionales del panel de la Raspberry (F1 programada).
+Versión: 1.1.0
+Fecha: 2026-12-05
+Función: ejecuta los casos PF-n del plan de pruebas funcionales del panel de la Raspberry (F1 a F3 programadas).
 
 Plan: doc/pruebas/2026-11-23-panel-raspberry-arreglos/plan.md
-Programados: PF-01 a PF-10 (F1, reorganización). Los de F2 a F6 se programan al abrir su fase;
-mientras tanto, con --hasta-fase F1 quedan «fuera de ámbito».
+Programados: PF-01 a PF-17 y PF-37 (F1 a F3). Los de F4 a F6 se programan al abrir su fase.
 
     py -3 pruebas/funcionales/panel-raspberry-arreglos/run.py --hasta-fase F1 --nivel fase --no-interactivo
 
@@ -17,6 +16,7 @@ PF-08 compila con PlatformIO en esp32/.pio (ignorado). Sin secretos.
 from __future__ import annotations
 
 import hashlib
+import json
 import re
 import shutil
 import subprocess
@@ -348,6 +348,202 @@ def pf11(ctx):
     ctx.comprobar(bool(re.search(r"\d+ passed", salida)) and "failed" not in salida and "error" not in salida.lower(),
                   "todas pasan, ninguna falla ni da error", salida[-300:])
     ctx.comprobar("rpi_ws281x" not in salida and "adafruit" not in salida.lower(), "sin depender de librerías de hardware", salida[-300:])
+
+
+# --- F3: el panel como proceso real, con la tira simulada ----------------------------------
+# El guion arranca LedMatrixAnimation.py como __main__ desde una copia temporal. Solo sustituye
+# lo que no existe en Windows: las librerías neopixel y board, la ruta fija /home/pi/panel/ de la
+# configuración (hasta T-25) y la espera de time.sleep (valida el argumento como el real, sin
+# esperar). Tras 20 show() sale con 42: el panel está vivo y avanzando.
+VIVO, SHOWS_VIVO, LIMITE = 42, 20, 30
+GUION = r'''
+import builtins, json, logging, logging.handlers, math, os, platform, runpy, sys, time, types
+panel, modo = sys.argv[1], sys.argv[2]
+sys.path.insert(0, panel)
+platform.system = lambda: "Linux"
+abrir = builtins.open
+
+def redirigido(ruta, *a, **k):
+    if isinstance(ruta, str) and ruta.startswith("/home/pi/panel/"):
+        ruta = os.path.join(panel, ruta[len("/home/pi/panel/"):])
+    return abrir(ruta, *a, **k)
+
+builtins.open = redirigido
+
+def dormir(segundos):
+    if not segundos >= 0:
+        raise ValueError("sleep length must be non-negative")
+    if math.isinf(segundos) or segundos > 9e9:
+        raise OverflowError("sleep length is too large")
+
+time.sleep = dormir
+shows = [0]
+
+def volcar():
+    loggers = [logging.getLogger()] + [logging.getLogger(n) for n in list(logging.root.manager.loggerDict)]
+    gestores = {id(h): h for l in loggers for h in l.handlers if isinstance(h, logging.FileHandler)}
+    with abrir(os.path.join(panel, "gestores.json"), "w", encoding="utf-8") as f:
+        json.dump([{"clase": type(h).__name__, "archivo": h.baseFilename, "max": getattr(h, "maxBytes", None),
+                    "copias": getattr(h, "backupCount", None)} for h in gestores.values()], f)
+
+class Tira:
+    def __init__(self, pin, total, **k):
+        if modo == "ctrl-c":
+            raise KeyboardInterrupt()
+        if modo == "salida":
+            raise SystemExit(0)
+        self.p = [0] * total
+    def fill(self, color):
+        pass
+    def __setitem__(self, i, v):
+        self.p[i] = v
+    def show(self):
+        if modo == "tira-rota":
+            raise RuntimeError("show roto: bus LED")
+        shows[0] += 1
+        if shows[0] >= 20:
+            volcar()
+            logging.shutdown()
+            os._exit(42)
+
+neopixel = types.ModuleType("neopixel")
+neopixel.NeoPixel, neopixel.GRB = Tira, "GRB"
+board = types.ModuleType("board")
+board.D18 = 18
+sys.modules["neopixel"], sys.modules["board"] = neopixel, board
+runpy.run_path(os.path.join(panel, "LedMatrixAnimation.py"), run_name="__main__")
+'''
+
+
+def _config_base() -> dict:
+    return json.loads((RAIZ / "raspberry-panel" / "panel" / "configuracion.json").read_text(encoding="utf-8-sig"))
+
+
+def _lanzar(ctx, cambios=None, quitar=(), texto=None, sin_config=False, modo="normal", log_previo=0):
+    """Arranca el panel en una copia temporal. Devuelve código (None si no termina), stderr, log, gestores y archivos."""
+    with tempfile.TemporaryDirectory(prefix="panel f3 ñ ", ignore_cleanup_errors=True) as tmp:
+        panel = Path(tmp) / "panel"
+        shutil.copytree(RAIZ / "raspberry-panel" / "panel", panel,
+                        ignore=shutil.ignore_patterns("__pycache__", "*.log*", "*.pyc", "configuracion.json"))
+        ficheros = Path(tmp) / "ficheros"
+        ficheros.mkdir()
+        shutil.copy(RAIZ / "raspberry-panel" / "ficheros" / "banner1.png", ficheros)
+        if not sin_config:
+            if texto is None:
+                datos = _config_base()
+                datos["directorio"] = ficheros.as_posix()
+                datos.update(cambios or {})
+                for clave in quitar:
+                    del datos[clave]
+                texto = json.dumps(datos)
+            (panel / "configuracion.json").write_text(texto, encoding="utf-8")
+        log = panel / "animation_panel.log"
+        if log_previo:
+            log.write_bytes(b"x" * log_previo)
+        guion = Path(tmp) / "guion.py"
+        guion.write_text(GUION, encoding="utf-8")
+        try:
+            r = subprocess.run([ctx.config.get("python", sys.executable), "-I", "-B", "-X", "utf8", str(guion), str(panel), modo],
+                               capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=LIMITE, cwd=tmp)
+            codigo, err = r.returncode, r.stderr
+        except subprocess.TimeoutExpired:
+            codigo, err = None, ""
+        contenido = ""
+        if log.is_file():
+            with log.open("rb") as f:
+                f.seek(max(log.stat().st_size - 200_000, 0))
+                contenido = f.read().decode("utf-8", "replace")
+        gestores = panel / "gestores.json"
+        return {"codigo": codigo, "stderr": err, "log": contenido,
+                "gestores": json.loads(gestores.read_text(encoding="utf-8")) if gestores.is_file() else [],
+                "ruta_log": str(log), "archivos": sorted(p.name for p in panel.glob("animation_panel.log*"))}
+
+
+def _caida_registrada(ctx, r, excepcion=None):
+    ctx.comprobar(r["codigo"] is not None, f"termina en menos de {LIMITE} s")
+    ctx.comprobar(r["codigo"] == 1, "código de salida 1" + (" (42 = sigue en marcha)" if r["codigo"] == VIVO else ""), r["codigo"])
+    ctx.comprobar(" - ERROR - " in r["log"] and "Traceback (most recent call last)" in r["log"],
+                  "el log tiene ERROR con la traza", r["log"][-300:])
+    ctx.contiene(r["stderr"], "Traceback (most recent call last)", "el error sale por stderr")
+    if excepcion:
+        ctx.contiene(r["log"].split(" - ERROR - ", 1)[1], excepcion, "la traza del log es la de la causa")
+
+
+@s.caso("PF-12", "Las pruebas de caracterización siguen congeladas", requisitos=["RF-5", "RF-17"])
+def pf12(ctx):
+    rutas = ["raspberry-panel/tests/test_caracterizacion_*.py", "raspberry-panel/tests/conftest.py"]
+    log = _git("log", "--format=%h %s", "--", *rutas).stdout.decode("utf-8", "replace").splitlines()
+    ctx.comprobar(len(log) == 1 and log[0].split(" ", 1)[1].startswith("T-09"), "solo el commit de F2 toca esas pruebas", log)
+    sucio = _git("status", "--porcelain=v1", "--", *rutas).stdout.decode("utf-8", "replace")
+    ctx.comprobar(not sucio, "git status de esas rutas vacío", sucio)
+
+
+@s.caso("PF-13", "El arranque deja la traza de Panel en el log", requisitos=["RF-6"])
+def pf13(ctx):
+    r = _lanzar(ctx)
+    ctx.igual(r["codigo"], VIVO, "el panel arranca y pinta")
+    ctx.contiene(r["log"], " - Panel - INFO - Total LEDs in panel: 864", "línea INFO del logger Panel")
+
+
+@s.caso("PF-14", "Un único gestor de archivo con rotación y su excepción escrita", requisitos=["RF-13"])
+def pf14(ctx):
+    r = _lanzar(ctx, log_previo=26214400)
+    ctx.igual(r["codigo"], VIVO, "el panel arranca con un log ya en el máximo")
+    ctx.igual(len(r["gestores"]), 1, "gestores de archivo en todo el proceso")
+    g = r["gestores"][0]
+    ctx.igual((g["clase"], g["max"], g["copias"]), ("RotatingFileHandler", 26214400, 5), "clase, tamaño y copias")
+    ctx.igual(Path(g["archivo"]).resolve(), Path(r["ruta_log"]).resolve(), "animation_panel.log junto al código")
+    ctx.igual(r["archivos"], ["animation_panel.log", "animation_panel.log.1"], "el log lleno rota a .1")
+    analisis = (RAIZ / "doc" / "analisis" / "2026-11-22-panel-raspberry-arreglos.md").read_text(encoding="utf-8")
+    fila = next((l for l in analisis.splitlines() if l.startswith("| RN-7 ")), "")
+    ctx.comprobar("excepción" in fila.lower() and "rotación" in fila.lower(), "RN-7 declara la excepción de rotación", fila)
+    ctx.comprobar(bool(re.search(r"20\\d\\d-\\d\\d-\\d\\d", analisis)), "el análisis está fechado")
+    fecha, hallada = "", ""
+    for linea in (RAIZ / "doc" / "decisiones-arquitectura.md").read_text(encoding="utf-8").splitlines():
+        m = re.match(r"## (20\d\d-\d\d-\d\d)", linea)
+        if linea.startswith("## "):
+            fecha = m.group(1) if m else ""
+        if "rotación diaria" in linea and "RN-7" in linea and fecha:
+            hallada = fecha
+    ctx.comprobar(bool(hallada), "la memoria de decisiones registra la excepción en una entrada con fecha")
+
+
+@s.caso("PF-15", "Toda caída queda registrada; las paradas normales no", requisitos=["RF-19"])
+def pf15(ctx):
+    _caida_registrada(ctx, _lanzar(ctx, sin_config=True), "FileNotFoundError")
+    _caida_registrada(ctx, _lanzar(ctx, modo="tira-rota"), "show roto")
+    for modo in ("ctrl-c", "salida"):
+        r = _lanzar(ctx, modo=modo)
+        ctx.comprobar(r["codigo"] is not None and " - Panel" not in r["stderr"], f"{modo}: termina")
+        ctx.comprobar(" - ERROR - " not in r["log"], f"{modo}: sin línea ERROR en el log", r["log"][-300:])
+
+
+_CLAVES = ["directorio", "repeticiones", "ancho", "alto", "panel_hor", "panel_ver", "primer_led", "velocidad"]
+s.variantes("PF-16", "Configuración mal formada, incompleta o con paneles a 0",
+            [("mal formado", {"texto": '{"directorio": '}), ("vacío", {"texto": ""}),
+             *[(f"sin {c}", {"quitar": (c,)}) for c in _CLAVES],
+             ("panel_hor = 0", {"cambios": {"panel_hor": 0}}), ("panel_ver = 0", {"cambios": {"panel_ver": 0}})],
+            requisitos=["RF-19"])(lambda ctx, v: _caida_registrada(ctx, _lanzar(ctx, **v)))
+
+_LARGO = "A" * 100_000
+_HOSTILES = {
+    "velocidad": [("NaN", float("nan")), ("negativa", -1), ("1,5", "1,5"), ("enorme", 1e308), ("100000 caracteres", _LARGO), ("NUL", "\0")],
+    "ancho": [("NaN", float("nan")), ("negativo", -24), ("1,5", "1,5"), ("enorme", 10**12), ("100000 caracteres", _LARGO), ("NUL", "\0")],
+    "directorio": [("número NaN", float("nan")), ("../ inexistente", "../no-existe"), ("100000 caracteres", _LARGO), ("NUL", "a\0b")],
+    "repeticiones": [("NaN", float("nan")), ("negativas", -1), ("1,5", "1,5"), ("enormes", 10**30), ("100000 caracteres", _LARGO), ("NUL", "\0")],
+}
+
+
+def _hostil(ctx, v):
+    r = _lanzar(ctx, cambios=v)
+    ctx.comprobar(r["codigo"] is not None, f"no se cuelga: en {LIMITE} s o cae o sigue pintando")
+    if r["codigo"] != VIVO:
+        _caida_registrada(ctx, r)
+
+
+s.variantes("PF-17", "Valores absurdos en la configuración",
+            [(f"{clave}: {nombre}", {clave: valor}) for clave, lista in _HOSTILES.items() for nombre, valor in lista],
+            requisitos=["RF-19"])(_hostil)
 
 
 if __name__ == "__main__":
