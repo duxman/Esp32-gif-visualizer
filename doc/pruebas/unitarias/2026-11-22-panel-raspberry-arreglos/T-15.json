@@ -1,0 +1,55 @@
+{
+  "tarea": "T-15",
+  "documento": "doc/tareas/2026-11-22-panel-raspberry-arreglos.md",
+  "rojo": {
+    "fecha": "2026-11-27T14:09:29",
+    "orden": [
+      "raspberry-panel\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 1,
+    "revision": "hecha",
+    "pruebas": [
+      {
+        "ruta": "raspberry-panel/tests/test_t15_log_unico.py",
+        "sha256": "5abd4edaf420614b0c42d93143f4fa61fe362c93d6af5dfec102748d9a4a9c47"
+      },
+      {
+        "ruta": "raspberry-panel/tests/conftest.py",
+        "sha256": "102dd148cd9f6910f4706aec00c832175182a96192821d41c877e0d97f104496"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_debug.py",
+        "sha256": "b55412436c2bfa30ef139090b855344a63d2b3928a54919f6d69460ee703ca62"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_frames.py",
+        "sha256": "3800b508344fc2498b13056253a19b7eba820c130cb9b628433705a1f3d0b4e5"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_matriz_pintado.py",
+        "sha256": "86f762359fa052d8d4da5c2f7d985bd3e496df66cf1172bcc19c33c67a8934a2"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_pancartas.py",
+        "sha256": "6a7a12e5bde0fc502715729e81f0c4940bb4ac92b82f2763a89b0b2883b2c064"
+      }
+    ],
+    "salida": "ry-panel/tests/test_t15_log_unico.py::test_bloque_main_aplica_dictconfig_con_la_constante_y_llama_a_main\nFAILED raspberry-panel/tests/test_t15_log_unico.py::test_modulo_no_crea_gestores_ni_fija_niveles[LedMatrixAnimation]\nFAILED raspberry-panel/tests/test_t15_log_unico.py::test_modulo_no_crea_gestores_ni_fija_niveles[Animation]\nFAILED raspberry-panel/tests/test_t15_log_unico.py::test_modulo_no_crea_gestores_ni_fija_niveles[AnimationServer]\nFAILED raspberry-panel/tests/test_t15_log_unico.py::test_modulo_no_crea_gestores_ni_fija_niveles[Panel]\nFAILED raspberry-panel/tests/test_t15_log_unico.py::test_modulo_usa_solo_getlogger_con_su_nombre[Panel]\nFAILED raspberry-panel/tests/test_t15_log_unico.py::test_importar_los_modulos_no_deja_gestores_en_sus_loggers\nERROR raspberry-panel/tests/test_t15_log_unico.py::test_con_la_configuracion_aplicada_panel_deja_su_linea_info\nERROR raspberry-panel/tests/test_t15_log_unico.py::test_hay_un_solo_gestor_de_archivo_y_es_el_de_animation_panel_log\nERROR raspberry-panel/tests/test_t15_log_unico.py::test_trazas_de_los_cuatro_modulos_llegan_al_mismo_archivo_aunque_su_logger_existiera_antes\nERROR raspberry-panel/tests/test_t15_log_unico.py::test_nivel_debug_no_se_escribe_y_error_si\nERROR raspberry-panel/tests/test_t15_log_unico.py::test_texto_hostil_con_acentos_emoji_y_saltos_se_escribe_en_utf8_sin_romper\nERROR raspberry-panel/tests/test_t15_log_unico.py::test_aplicar_la_configuracion_dos_veces_no_duplica_lineas\n12 failed, 32 passed, 6 errors in 1.01s\n"
+  },
+  "verde": {
+    "fecha": "2026-11-27T16:08:48",
+    "orden": [
+      "raspberry-panel\\.venv\\Scripts\\python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 0,
+    "pruebas_intactas": true
+  }
+}
