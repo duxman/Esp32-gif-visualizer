@@ -2,6 +2,10 @@
 # Para qué: arranca el panel al encender la Pi y lo relanza si cae.
 # Corre como root porque la tira NeoPixel lo exige (PA-9, DA-16).
 # PANEL_CONFIG apunta a la configuración instalada, compartida con la web (DA-17, PQ-8).
+# Sin StandardOutput ni StandardError: la salida va al journal por defecto
+# (journalctl -u panel). Con inherit, systemd la mandaba a /dev/null porque la
+# unidad la arranca el PID 1: objeción 1 del acta del Cuestionador de T-26,
+# cerrada con la decisión del usuario de 2026-12-08 (CU-6, UAT-19).
 # Se instala en /etc/systemd/system/ con install.sh (T-30).
 [Unit]
 Description=Panel Service
@@ -14,8 +18,6 @@ WorkingDirectory=/home/pi/panel
 Restart=always
 RestartSec=10
 ExecStart=/home/pi/venv/bin/python3 /home/pi/panel/LedMatrixAnimation.py
-StandardOutput=inherit
-StandardError=inherit
 User=root
 Environment=PANEL_CONFIG=/home/pi/panel-datos/configuracion.json
 

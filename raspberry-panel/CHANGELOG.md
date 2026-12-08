@@ -2,6 +2,17 @@
 
 Formato: [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/). Versiones: SemVer 2.0.0.
 
+## [1.12.1] - 2026-12-08
+
+### Fixed
+
+- `panel.service`: se quitan `StandardOutput=inherit` y `StandardError=inherit` (T-26, objeción 1 del acta del Cuestionador, cerrada con la decisión del usuario de 2026-12-08). Con `inherit`, y como la unidad la arranca el PID 1, systemd mandaba la salida del panel a `/dev/null`; sin esas directivas la unidad usa el journal por defecto y `journalctl -u panel` enseña también la salida de error del panel (la traza de una caída), como piden CU-6 y UAT-19. `panel-web.service` ya lo hacía así y no se toca.
+
+### Changed
+
+- `.gitattributes` en la raíz fija `*.sh text eol=lf` y `*.service text eol=lf` (T-29, DA-15, RF-12, RF-15, RF-20). `install.sh`, `panel.service` y `panel-web.service` conservan así los finales de línea LF al copiarlos o clonarlos desde Windows, que es lo que espera systemd.
+- El README de `raspberry-panel/` pasa a ser el README de despliegue completo (T-30, RF-12, RF-14, RF-15, RF-20, SEG-12): copiar o clonar y `bash install.sh` como `pi`, qué conserva una actualización, con qué permiso apaga cada proceso, las carpetas y dueños que deja el instalador, `horas_apagado`, la página en `http://<IP>:8080`, cómo consultar los logs y cómo probar en un PC.
+
 ## [1.12.0] - 2026-12-06
 
 ### Added

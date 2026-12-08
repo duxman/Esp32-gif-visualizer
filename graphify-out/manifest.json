@@ -66,9 +66,9 @@
     "semantic_hash": ""
   },
   "pruebas/funcionales/panel-raspberry-arreglos/run.py": {
-    "mtime": 1796559134.8744278,
-    "seen": 1796666143.7746127,
-    "ast_hash": "5b327dee3824b063fb00a42980800d20",
+    "mtime": 1796763853.5214107,
+    "seen": 1796763950.363235,
+    "ast_hash": "665692cfeb34d8478ed4b21bae57c65d",
     "semantic_hash": ""
   },
   "raspberry-panel/panel/Animation.py": {
@@ -114,9 +114,9 @@
     "semantic_hash": ""
   },
   "doc/ESTADO.md": {
-    "mtime": 1796667217.6831305,
-    "seen": 1796747973.4582188,
-    "ast_hash": "23634ed69e2ecf2779b986c519606466",
+    "mtime": 1796748076.3836799,
+    "seen": 1796763950.363235,
+    "ast_hash": "cb2b7e50e6f328c1b0c914927dadeb78",
     "semantic_hash": ""
   },
   "doc/analisis/2026-11-22-panel-raspberry-arreglos.md": {
@@ -132,9 +132,9 @@
     "semantic_hash": ""
   },
   "doc/decisiones-arquitectura.md": {
-    "mtime": 1796666966.7266104,
-    "seen": 1796747973.4582188,
-    "ast_hash": "fd7db6bdd5ddd4aee3f8e4fab89adbe2",
+    "mtime": 1796749609.6510825,
+    "seen": 1796763950.363235,
+    "ast_hash": "b7a032a45bf3ba2588bb3b280280c442",
     "semantic_hash": ""
   },
   "doc/diseno/esp32-gif-visualizer.md": {
@@ -162,15 +162,15 @@
     "semantic_hash": ""
   },
   "doc/pruebas/2026-11-23-panel-raspberry-arreglos/plan.md": {
-    "mtime": 1796570966.6825974,
-    "seen": 1796666143.7746127,
-    "ast_hash": "13810c40169cdf0ff64c3ad60ceac042",
+    "mtime": 1796763680.8133402,
+    "seen": 1796763950.363235,
+    "ast_hash": "2a393c98197987e43c767c6a63c0fa0a",
     "semantic_hash": ""
   },
   "doc/tareas/2026-11-22-panel-raspberry-arreglos.md": {
-    "mtime": 1796590973.6422734,
-    "seen": 1796666143.7746127,
-    "ast_hash": "f708c59912c2f54a90680b18f0336245",
+    "mtime": 1796762744.1495037,
+    "seen": 1796763950.363235,
+    "ast_hash": "b25cfc4129972bf053d39bcab832da75",
     "semantic_hash": ""
   },
   "doc/usuario/esp32-gif-visualizer.md": {
@@ -984,15 +984,15 @@
     "semantic_hash": ""
   },
   "raspberry-panel/CHANGELOG.md": {
-    "mtime": 1796590550.5806801,
-    "seen": 1796666143.7746127,
-    "ast_hash": "9c595e0b20feda5ea9b8c05489c9a54a",
+    "mtime": 1796749234.7179446,
+    "seen": 1796763950.363235,
+    "ast_hash": "c9e952289cdf8c35e7cfa51b38ea93b0",
     "semantic_hash": ""
   },
   "raspberry-panel/README.md": {
-    "mtime": 1796590549.0103595,
-    "seen": 1796666143.7746127,
-    "ast_hash": "5a9e6e85a03cc836d6c26a781e223d4e",
+    "mtime": 1796749236.8102572,
+    "seen": 1796763950.363235,
+    "ast_hash": "d596bd5d51b58c02948d607101737453",
     "semantic_hash": ""
   },
   "raspberry-panel/requirements-dev.txt": {
@@ -1146,8 +1146,8 @@
     "semantic_hash": ""
   },
   "raspberry-panel/install.sh": {
-    "mtime": 1796590379.963089,
-    "seen": 1796666143.7746127,
+    "mtime": 1796749420.1594567,
+    "seen": 1796763950.363235,
     "ast_hash": "668e1909c5d622fb9947db9813e0e92e",
     "semantic_hash": ""
   },
@@ -1677,6 +1677,30 @@
     "mtime": 1796507249.965306,
     "seen": 1796666143.7746127,
     "ast_hash": "99a72ee41d2d0ef8c851bdee3a69be63",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/resultados-2026-12-08-220002.json": {
+    "mtime": 1796763760.6004996,
+    "seen": 1796763950.363235,
+    "ast_hash": "c2ad85c3ff0e15b2ccce046024ad8322",
+    "semantic_hash": ""
+  },
+  "pruebas/funcionales/panel-raspberry-arreglos/sonda_t45.py": {
+    "mtime": 1796748505.538536,
+    "seen": 1796763950.363235,
+    "ast_hash": "f26d5c98f43fcd6dce2880dda961a198",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-12-08-174845.md": {
+    "mtime": 1796748539.8041444,
+    "seen": 1796763950.363235,
+    "ast_hash": "dad962e640d3655dd08505acd6d6f12a",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-12-08-220002.md": {
+    "mtime": 1796763837.426196,
+    "seen": 1796763950.363235,
+    "ast_hash": "671c16cad2c1dc19fbd37b110b5874ab",
     "semantic_hash": ""
   }
 }

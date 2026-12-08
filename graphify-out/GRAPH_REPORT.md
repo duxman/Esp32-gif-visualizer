@@ -1,17 +1,17 @@
 # Graph Report - Esp32-gif-visualizer  (2026-12-08)
 
 ## Corpus Check
-- 100 files · ~201,956 words
+- 104 files · ~220,216 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: (none) 7, .pdn 4, .service 3)
 
 ## Summary
-- 1967 nodes · 3719 edges · 107 communities (76 shown, 31 thin omitted)
-- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 172 edges (avg confidence: 0.89)
+- 2052 nodes · 3881 edges · 110 communities (79 shown, 31 thin omitted)
+- Extraction: 95% EXTRACTED · 5% INFERRED · 0% AMBIGUOUS · INFERRED: 187 edges (avg confidence: 0.89)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `a3bf10d1`
+- Built from commit: `60b27f2e`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -26,7 +26,7 @@
 - Casos
 - AnimationServer
 - test_t39_gestion_imagenes.py
-- Arquitectura: Panel Raspberry Pi, reorganización y arreglos
+- config_path
 - Config
 - Manual de usuario: Esp32-gif-visualizer
 - navidad/panel/LedMatrixAnimation.py
@@ -37,7 +37,7 @@
 - pil
 - Panel
 - test_t42_reiniciar_apagar.py
-- Bitácora
+- test_t16_excepciones_log.py
 - test_t15_log_unico.py
 - test_t43_entregar_logs.py
 - Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos
@@ -48,8 +48,8 @@
 - Animation
 - pytest
 - WebActions.py
-- test_t16_excepciones_log.py
-- raspberry-panel/README.md
+- test_t25_configuracion_carpeta_codigo.py
+- Panel LED de la Raspberry Pi
 - test_t38_servidor_web_borde.py
 - test_t46_instalador.py
 - test_t44_pagina_imagenes.py
@@ -62,7 +62,7 @@
 - Any
 - test_t17_rgb_sobre_negro.py
 - WebServer.py
-- test_main_conserva_dentro_del_try_la_carga_de_config_y_el_arranque
+- Plan de pruebas funcionales: Panel Raspberry Pi, reorganización y arreglos
 - arbol
 - test_t35_apagado_por_plazo.py
 - arbol
@@ -85,18 +85,19 @@
 - ImageLoadError
 - comprobar_cabeceras
 - ipToString
-- gif_player.cpp
+- Arquitectura: Panel Raspberry Pi, reorganización y arreglos
 - Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos
 - test_t18_gif_estatico.py
 - _falso_servidor
 - Cómo trabajamos
 - AnimationServer
 - Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos
+- Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos
 - test_t20_limites_pintado.py
 - main_aislado
 - sobrantes
 - Any
-- _run_system_command
+- Any
 - ._store_upload
 - test_t24_numero_de_paneles.py
 - png_de_tamano
@@ -109,13 +110,16 @@
 - gif_frame_desbordado
 - fixture
 - raspberry-panel/install.sh
-- _write_config
+- subprocess
 - AnimacionFalsa
 - t46-instalador-ejemplo/install.sh
 - test_uptime_seconds_sin_proc_uptime_falla_con_oserror
 - test_estado_sin_tiempo_en_marcha_no_se_cae_y_da_null
-- TiraQueFalla
-- log_aplicado
+- LedPanelCfg
+- logging
+- test_caracterizacion_debug.py
+- image_dir
+- parse_config_body
 
 ## God Nodes (most connected - your core abstractions)
 1. `Fichas` - 47 edges
@@ -125,54 +129,54 @@
 5. `PanelRequestHandler` - 29 edges
 6. `GifPlayer` - 28 edges
 7. `poner()` - 27 edges
-8. `arbol()` - 25 edges
-9. `Changelog del panel LED de la Raspberry Pi` - 24 edges
-10. `url()` - 22 edges
+8. `Changelog del panel LED de la Raspberry Pi` - 25 edges
+9. `arbol()` - 25 edges
+10. `Bitácora` - 22 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Decisiones técnicas` --references--> `ImageLoadError`  [INFERRED]
   doc/tareas/2026-11-22-panel-raspberry-arreglos.md → raspberry-panel/panel/Animation.py
+- `Cambios` --references--> `config_path()`  [INFERRED]
+  doc/tareas/2026-11-22-panel-raspberry-arreglos.md → raspberry-panel/panel/Config.py
 - `Cómo trabajar con este código` --references--> `GifPlayer`  [INFERRED]
   doc/diseno/esp32-gif-visualizer.md → esp32/src/gif_player.h
 - `Módulos` --references--> `GifPlayer`  [INFERRED]
   doc/diseno/esp32-gif-visualizer.md → esp32/src/gif_player.h
-- `Cambios` --references--> `config_path()`  [INFERRED]
-  doc/tareas/2026-11-22-panel-raspberry-arreglos.md → raspberry-panel/panel/Config.py
-- `Atributos de calidad` --references--> `ImageLoadError`  [INFERRED]
-  doc/arquitectura/2026-11-22-panel-raspberry-arreglos.md → raspberry-panel/panel/Animation.py
+- `Bloque de cierre` --references--> `ImageLoadError`  [INFERRED]
+  doc/decisiones-arquitectura.md → raspberry-panel/panel/Animation.py
 
 ## Import Cycles
 - None detected.
 
-## Communities (107 total, 31 thin omitted)
+## Communities (110 total, 31 thin omitted)
 
 ### Community 0 - "main.cpp"
 Cohesion: 0.14
 Nodes (14): Reglas implícitas, Zonas frágiles, applyNetworkConfig(), currentTimeString(), ensureGifsDir(), handleForceSync(), handleGetConfig(), handleGifList() (+6 more)
 
 ### Community 2 - "GifPlayer"
-Cohesion: 0.09
-Nodes (18): GifPlayer, cfg, currentPath, gif, gifFile, instance, loopMode, playing (+10 more)
+Cohesion: 0.10
+Nodes (14): GifPlayer::loop(), GifPlayer::stop(), GIFDrawCallback(), GifPlayer, cfg, currentPath, gif, gifFile (+6 more)
 
 ### Community 3 - "run.py"
-Cohesion: 0.07
-Nodes (47): arbol_actual(), arbol_base(), _base(), _caida_registrada(), _cambios(), clasificar(), _commit(), _compila_e_importa() (+39 more)
+Cohesion: 0.06
+Nodes (64): arbol_actual(), arbol_base(), _base(), _caida_registrada(), _cambios(), _carga(), clasificar(), _commit() (+56 more)
 
 ### Community 4 - "Fichas"
 Cohesion: 0.05
-Nodes (39): Fichas, T-01 · Recontar la reorganización sobre la línea base, T-02 · Registrar los documentos previos en un commit, T-03 · Sacar los .pyc del índice y ampliar .gitignore, T-04 · Eliminar los archivos duplicados, T-05 · Mover el firmware ESP32 a esp32/, T-06 · Mover el panel de la Raspberry a raspberry-panel/, T-07 · Archivar los archivos sin copia (+31 more)
+Nodes (38): Fichas, T-01 · Recontar la reorganización sobre la línea base, T-02 · Registrar los documentos previos en un commit, T-03 · Sacar los .pyc del índice y ampliar .gitignore, T-04 · Eliminar los archivos duplicados, T-05 · Mover el firmware ESP32 a esp32/, T-06 · Mover el panel de la Raspberry a raspberry-panel/, T-07 · Archivar los archivos sin copia (+30 more)
 
 ### Community 5 - "Diseño: Panel LED de Navidad en Raspberry Pi (Python)"
 Cohesion: 0.04
 Nodes (44): Actores, Análisis: Panel Raspberry Pi, reorganización del repositorio y arreglos, AS-IS y TO-BE, Cambios, Casos de uso, Entradas y datos, Fuera de alcance, Glosario (+36 more)
 
 ### Community 6 - "F0-bis · 2026-11-22 · Recuentos de la reorganización sobre `f25ee46`"
-Cohesion: 0.08
-Nodes (25): 1. Recuento sobre `f25ee46`, 2026-11-14 · Reorganización del repositorio (opción A), 2026-11-27 · T-15 · Log único del panel (DA-3), cierre, 2. Lista 1 · los 12 `.pyc` que salen del índice en T-03 (`git ls-files "*__pycache__*"`), 3. Lista 2 · los 133 archivos que T-04 elimina con `git rm`, 4. Lo que se archiva (104) y lo que se conserva (52), 5. Finales de línea, `.gitignore` y zonas (C1), 6. Modo de las pancartas (`Image.open(p).mode`) (+17 more)
+Cohesion: 0.07
+Nodes (26): 1. Recuento sobre `f25ee46`, 2026-11-14 · Reorganización del repositorio (opción A), 2026-11-27 · T-15 · Log único del panel (DA-3), cierre, 2026-12-08 · La salida del panel va al journal (cierre de la objeción 1 de T-26), 2. Lista 1 · los 12 `.pyc` que salen del índice en T-03 (`git ls-files "*__pycache__*"`), 3. Lista 2 · los 133 archivos que T-04 elimina con `git rm`, 4. Lo que se archiva (104) y lo que se conserva (52), 5. Finales de línea, `.gitignore` y zonas (C1) (+18 more)
 
 ### Community 7 - "Casos"
-Cohesion: 0.06
-Nodes (27): Cambios, Casos, Entorno y precondiciones, Fuera de alcance, Inventario de entradas, Limitaciones conocidas, PF-01 · Estructura nueva sin restos, PF-02 · `.gitignore` con rutas difíciles (+19 more)
+Cohesion: 0.11
+Nodes (18): Casos, Limitaciones conocidas, PF-01 · Estructura nueva sin restos, PF-02 · `.gitignore` con rutas difíciles, PF-03 · Cada eliminado tiene un par idéntico, PF-04 · Cada único está archivado, PF-05 · Partición exacta, con nombres difíciles, PF-06 · La comprobación no es vacía (+10 more)
 
 ### Community 8 - "AnimationServer"
 Cohesion: 0.11
@@ -182,9 +186,9 @@ Nodes (3): [1.0.10] - 2026-12-06, Fixed, AnimationServer
 Cohesion: 0.05
 Nodes (55): candados_del_modulo(), comprobar_cabeceras(), comprobar_error_limpio(), denegar_carpeta(), envolver(), envuelta(), ruta_de(), entorno() (+47 more)
 
-### Community 10 - "Arquitectura: Panel Raspberry Pi, reorganización y arreglos"
-Cohesion: 0.10
-Nodes (20): Alternativas, Arquitectura: Panel Raspberry Pi, reorganización y arreglos, Cambios, Componentes, Contexto y alcance, Datos, Impacto en lo existente, Plataformas y versiones (+12 more)
+### Community 10 - "config_path"
+Cohesion: 0.17
+Nodes (11): Componentes, Impacto en lo existente, T-25 · Leer la configuración de la carpeta del código, T-38 · Servir la web local con su borde de seguridad, T-43 · Entregar los logs desde la API, [1.1.0] - 2026-12-06, [1.4.0] - 2026-12-06, Added (+3 more)
 
 ### Community 11 - "Config"
 Cohesion: 0.12
@@ -211,16 +215,16 @@ Cohesion: 0.29
 Nodes (6): Diseño de código existente, Dónde estamos, Estado del proyecto, Manuales de usuario, Tareas: Panel Raspberry Pi, reorganización y arreglos, Última prueba funcional
 
 ### Community 20 - "pil"
-Cohesion: 0.10
-Nodes (7): pausas(), servidor_con_tira(), crear(), TiraSimulada, ventanas(), mostrar_o_cortar(), test_pancarta_banner_n_mantiene_modo_frames_duracion_y_huella()
+Cohesion: 0.12
+Nodes (6): pausas(), servidor_con_tira(), crear(), TiraSimulada, ventanas(), mostrar_o_cortar()
 
 ### Community 22 - "test_t42_reiniciar_apagar.py"
 Cohesion: 0.05
 Nodes (51): arbol(), candados_del_modulo(), comprobar_cabeceras(), comprobar_error_limpio(), comprobar_orden(), Doble, entorno(), escapada() (+43 more)
 
-### Community 24 - "Bitácora"
-Cohesion: 0.11
-Nodes (18): 2026-11-23 · Cierre de F0, 2026-11-23 · Cierre de F1, 2026-11-27 · Cierre de F2, 2026-11-27 · Decisión del usuario: seguir sin version.json, 2026-11-27 · Idea del usuario (fuera de alcance), 2026-12-05 · Ampliación pedida y respuestas del usuario, 2026-12-05 · Análisis ampliado aprobado; sin comité, 2026-12-05 · Cierre de F3 (+10 more)
+### Community 24 - "test_t16_excepciones_log.py"
+Cohesion: 0.06
+Nodes (40): 2026-11-23 · Cierre de F0, 2026-11-23 · Cierre de F1, 2026-11-27 · Cierre de F2, 2026-11-27 · Decisión del usuario: seguir sin version.json, 2026-11-27 · Idea del usuario (fuera de alcance), 2026-12-05 · Ampliación pedida y respuestas del usuario, 2026-12-05 · Análisis ampliado aprobado; sin comité, 2026-12-05 · Cierre de F3 (+32 more)
 
 ### Community 25 - "test_t15_log_unico.py"
 Cohesion: 0.13
@@ -242,16 +246,12 @@ Nodes (9): Avisos, Cobertura de requisitos, Fallos y bloqueos, Informe de prueba
 Cohesion: 0.20
 Nodes (9): Avisos, Cobertura de requisitos, Fallos y bloqueos, Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos, Pendientes, Por clase de prueba, Resultados, Resumen (+1 more)
 
-### Community 30 - "test_caracterizacion_matriz_pintado.py"
-Cohesion: 0.16
-Nodes (4): _pancarta(), test_con_debug_1_el_bucle_usa_startAnimationTest_y_no_prueba_los_paneles(), test_startAnimationTest_muestra_una_ventana_por_frame_escalada_x10(), test_C3_colourTuple_es_r_16_mas_g_8_mas_b()
-
 ### Community 31 - "Changelog del panel LED de la Raspberry Pi"
-Cohesion: 0.06
-Nodes (35): [1.0.0] - 2026-11-27, [1.0.1] - 2026-11-27, [1.0.2] - 2026-12-05, [1.0.3] - 2026-12-06, [1.0.4] - 2026-12-06, [1.0.5] - 2026-12-06, [1.0.6] - 2026-12-06, [1.0.8] - 2026-12-06 (+27 more)
+Cohesion: 0.05
+Nodes (37): [1.0.0] - 2026-11-27, [1.0.1] - 2026-11-27, [1.0.2] - 2026-12-05, [1.0.3] - 2026-12-06, [1.0.4] - 2026-12-06, [1.0.5] - 2026-12-06, [1.0.6] - 2026-12-06, [1.0.8] - 2026-12-06 (+29 more)
 
 ### Community 32 - "Animation"
-Cohesion: 0.19
+Cohesion: 0.18
 Nodes (3): Animation, _fitSize(), _toRgbOnBlack()
 
 ### Community 33 - "pytest"
@@ -262,9 +262,13 @@ Nodes (3): _png(), test_C2_numero_de_frames_en_los_limites(), test_C2_pancarta_4
 Cohesion: 0.13
 Nodes (8): _check_content(), _check_gif(), _check_png(), _log_tail(), normalize_upload_name(), read_logs(), _skip_sub_blocks(), _strip_cr()
 
-### Community 35 - "test_t16_excepciones_log.py"
-Cohesion: 0.24
-Nodes (12): _config_falla(), _config_valida(), _lanzar(), test_arranque_correcto_no_deja_error(), test_config_que_falla_deja_error_con_traza_y_relanza_la_misma_excepcion(), test_config_real_defectuosa_deja_error_con_traza_y_relanza(), test_keyboardinterrupt_y_systemexit_se_propagan_sin_linea_error(), test_proceso_con_excepcion_sale_con_codigo_1_traza_por_stderr_y_error_en_el_log() (+4 more)
+### Community 35 - "test_t25_configuracion_carpeta_codigo.py"
+Cohesion: 0.12
+Nodes (11): _config_valida(), _copia_de_config(), test_absoluta_ausente_da_filenotfound_con_esa_ruta(), test_clave_obligatoria_ausente_sigue_dando_keyerror(), test_config_path_con_variable_devuelve_su_valor(), test_firma_y_claves_no_cambian(), test_main_crea_config_con_lo_que_devuelve_config_path(), __init__() (+3 more)
+
+### Community 36 - "Panel LED de la Raspberry Pi"
+Cohesion: 0.14
+Nodes (13): Antes de empezar, Ejecutar las pruebas, El apagado por plazo (`horas_apagado`), Guardar el entorno de la Pi como registro, Instalar o actualizar, La página web, Los logs, Panel LED de la Raspberry Pi (+5 more)
 
 ### Community 37 - "test_t38_servidor_web_borde.py"
 Cohesion: 0.06
@@ -272,7 +276,7 @@ Nodes (51): comprobar_cabeceras(), con_token(), entorno(), _gestor_unico(), modu
 
 ### Community 38 - "test_t46_instalador.py"
 Cohesion: 0.07
-Nodes (55): _asignaciones(), _cargar(), codigo(), _comando_de(), crudo(), ejecutable(), _expandir(), _lineas_cerca() (+47 more)
+Nodes (56): T-26 · Definir las unidades systemd del panel como root, _asignaciones(), _cargar(), codigo(), _comando_de(), crudo(), ejecutable(), _expandir() (+48 more)
 
 ### Community 39 - "test_t44_pagina_imagenes.py"
 Cohesion: 0.05
@@ -287,8 +291,8 @@ Cohesion: 0.11
 Nodes (18): _avisos(), _contiene_numero(), esperas(), _gif_animado(), ListaCorta, _png_corrupto(), _png_valido(), _principal() (+10 more)
 
 ### Community 42 - "app.js"
-Cohesion: 0.18
-Nodes (33): accionConTestigo(), actualizarCamposDeConfiguracion(), apagarRaspberry(), avisar(), borrarImagen(), campoDeClave(), campoDeRechazo(), cargarEstado() (+25 more)
+Cohesion: 0.12
+Nodes (43): Avisos, Cobertura de requisitos, Evidencia automática, Fallos y bloqueos, Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos, No verificado (paso exacto para el usuario), Pendientes, Resultados (+35 more)
 
 ### Community 43 - "test_t40_subir_imagenes.py"
 Cohesion: 0.09
@@ -303,8 +307,8 @@ Cohesion: 0.09
 Nodes (6): candados_del_modulo(), _generar(), test_estado_con_valores_hostiles_en_el_archivo_responde_200(), test_put_con_el_candado_unico_tomado_espera_y_al_soltarlo_termina(), test_put_fuzz_con_semilla_solo_guarda_lo_valido_y_el_archivo_siempre_es_coherente(), _valido()
 
 ### Community 46 - "Any"
-Cohesion: 0.12
-Nodes (10): _check_changes(), _config_file(), _deadline(), _excerpt(), _finite(), panel_status(), update_config(), _uptime() (+2 more)
+Cohesion: 0.15
+Nodes (8): _config_file(), _deadline(), _finite(), _load_config(), panel_status(), update_config(), _uptime(), _visible()
 
 ### Community 47 - "test_t17_rgb_sobre_negro.py"
 Cohesion: 0.21
@@ -312,11 +316,11 @@ Nodes (17): _animacion(), _assert_todos_rgb(), _gif_animado_transparente(), _led
 
 ### Community 48 - "WebServer.py"
 Cohesion: 0.16
-Nodes (3): build_logging_config(), setup_logging(), web_log_path()
+Nodes (4): build_logging_config(), main(), setup_logging(), web_log_path()
 
-### Community 49 - "test_main_conserva_dentro_del_try_la_carga_de_config_y_el_arranque"
-Cohesion: 0.40
-Nodes (5): 2026-12-06 · Autorización del usuario: aserción de la prueba de T-16, 2026-12-06 · T-25: prueba de T-16 y casos no especificados, _main_ast(), test_main_conserva_dentro_del_try_la_carga_de_config_y_el_arranque(), test_main_envuelve_todo_su_cuerpo_en_un_try_except_exception_con_log_y_raise()
+### Community 49 - "Plan de pruebas funcionales: Panel Raspberry Pi, reorganización y arreglos"
+Cohesion: 0.13
+Nodes (9): Cambios, Entorno y precondiciones, Fuera de alcance, Inventario de entradas, Plan de pruebas funcionales: Panel Raspberry Pi, reorganización y arreglos, Preguntas abiertas, Requisitos, test_el_servidor_escucha_en_todas_las_interfaces_ipv4_puerto_8080() (+1 more)
 
 ### Community 50 - "arbol"
 Cohesion: 0.16
@@ -331,8 +335,8 @@ Cohesion: 0.16
 Nodes (18): arbol(), rechazada(), test_estado_es_de_solo_lectura_no_crea_ni_cambia_nada(), test_estado_plazo_h_sigue_deadline_hours_de_rn15(), test_estado_vencido_cuando_el_tiempo_en_marcha_alcanza_el_plazo_incluido_el_limite(), test_put_clave_no_editable_da_400_con_el_campo_y_no_cambia_nada(), test_put_clave_oculta_o_visible_no_editable_no_se_acepta_ni_con_valor_valido(), test_put_con_dos_campos_invalidos_nombra_uno_de_ellos_y_no_cambia_nada() (+10 more)
 
 ### Community 53 - "os"
-Cohesion: 0.18
-Nodes (9): ActionError, _checked_dir(), delete_image(), list_images(), read_image(), _regular_file(), upload_image(), valid_image_name() (+1 more)
+Cohesion: 0.16
+Nodes (10): ActionError, _checked_dir(), delete_image(), list_images(), read_image(), _regular_file(), _remove_temporary(), upload_image() (+2 more)
 
 ### Community 54 - "web"
 Cohesion: 0.11
@@ -367,16 +371,16 @@ Cohesion: 0.29
 Nodes (10): _animacion(), _gif_animado(), _gif_estatico(), _tablero(), test_gif_animado_mayor_se_reduce_con_todos_los_frames_iguales(), test_gif_animado_que_cabe_no_se_toca(), test_gif_no_animado_mayor_se_reduce_y_da_un_frame(), test_la_reduccion_no_crea_colores_que_no_esten_en_el_gif() (+2 more)
 
 ### Community 63 - "raspberry-panel/panel/LedMatrixAnimation.py"
-Cohesion: 0.16
+Cohesion: 0.17
 Nodes (3): _handle_sigterm(), main(), _turn_off_strip()
 
 ### Community 64 - "json"
-Cohesion: 0.14
-Nodes (5): Config, image_dir(), parse_config_body(), purge_uploads(), _too_deep()
+Cohesion: 0.12
+Nodes (3): Config, _FakeSub, jc()
 
 ### Community 65 - "Diseño: Visualizador de GIFs para ESP32 (firmware PlatformIO)"
-Cohesion: 0.14
-Nodes (14): Cambios, Contexto y límites, Contratos externos, Cómo trabajar con este código, Decisiones deducidas, Diseño: Visualizador de GIFs para ESP32 (firmware PlatformIO), Finalidad, Funcionalidades (+6 more)
+Cohesion: 0.15
+Nodes (13): Cambios, Contexto y límites, Contratos externos, Cómo trabajar con este código, Decisiones deducidas, Diseño: Visualizador de GIFs para ESP32 (firmware PlatformIO), Finalidad, Funcionalidades (+5 more)
 
 ### Community 66 - "Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos"
 Cohesion: 0.14
@@ -395,12 +399,12 @@ Cohesion: 0.17
 Nodes (11): comprobar_cabeceras(), comprobar_error_limpio(), _dejar_ilegible(), escapada(), test_estado_con_la_configuracion_ilegible_da_null_y_el_tipo_del_error_sin_rutas(), test_estado_da_las_seis_claves_y_las_cabeceras_de_seguridad(), test_estado_no_muestra_directorio_ni_debug_ni_rutas(), test_put_con_la_configuracion_ilegible_no_guarda_nada() (+3 more)
 
 ### Community 71 - "ipToString"
-Cohesion: 0.27
-Nodes (10): Datos y estado, handlePostConfig(), ipToString(), loadConfig(), saveConfig(), ScheduleEntry, enabled, end (+2 more)
+Cohesion: 0.18
+Nodes (13): Datos y estado, Flujos, handlePostConfig(), ipToString(), loadConfig(), parseHHMM(), saveConfig(), ScheduleEntry (+5 more)
 
-### Community 72 - "gif_player.cpp"
-Cohesion: 0.23
-Nodes (5): Flujos, GifPlayer::loop(), GifPlayer::stop(), GIFDrawCallback(), GifPlayer::GifPlayer()
+### Community 72 - "Arquitectura: Panel Raspberry Pi, reorganización y arreglos"
+Cohesion: 0.20
+Nodes (9): Alternativas, Arquitectura: Panel Raspberry Pi, reorganización y arreglos, Cambios, Contexto y alcance, Datos, Plataformas y versiones, Preguntas abiertas, Restricciones (+1 more)
 
 ### Community 73 - "Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos"
 Cohesion: 0.17
@@ -422,6 +426,10 @@ Nodes (9): Avanzar sin parar, Cómo trabajamos, Documentación, Grafo del proyec
 Cohesion: 0.20
 Nodes (9): Avisos, Cobertura de requisitos, Fallos y bloqueos, Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos, Pendientes, Por clase de prueba, Resultados, Resumen (+1 more)
 
+### Community 79 - "Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos"
+Cohesion: 0.20
+Nodes (9): Avisos, Cobertura de requisitos, Fallos y bloqueos, Informe de pruebas funcionales: Panel Raspberry Pi: reorganización y arreglos, Pendientes, Por clase de prueba, Resultados, Resumen (+1 more)
+
 ### Community 80 - "test_t20_limites_pintado.py"
 Cohesion: 0.38
 Nodes (7): _frame(), _reproducir(), test_el_limite_sale_del_ancho_del_panel_y_no_de_un_numero_fijo(), test_frame_100x100_en_panel_48x18_solo_llega_el_pixel_47_0(), test_frame_ancho_100x10_no_desborda_a_las_filas_de_abajo(), test_frame_menor_que_el_panel_pinta_en_su_sitio(), test_frame_solo_mas_alto_que_el_panel_pinta_las_18_filas()
@@ -430,13 +438,13 @@ Nodes (7): _frame(), _reproducir(), test_el_limite_sale_del_ancho_del_panel_y_no
 Cohesion: 0.20
 Nodes (6): _eventos(), sobrantes(), test_put_dos_hilos_sobre_claves_distintas_no_pierden_ninguna_actualizacion(), test_put_escribe_con_temporal_modo_0664_fsync_y_un_solo_replace_en_ese_orden(), test_put_muchos_hilos_a_la_vez_dejan_un_archivo_valido_con_uno_de_los_valores(), test_put_un_fallo_al_escribir_deja_el_archivo_anterior_intacto_y_se_recupera()
 
-### Community 84 - "_run_system_command"
-Cohesion: 0.25
-Nodes (4): restart_panel(), _run_system_command(), shutdown_pi(), _stderr_excerpt()
+### Community 84 - "Any"
+Cohesion: 0.15
+Nodes (7): _check_changes(), _excerpt(), restart_panel(), _run_system_command(), shutdown_pi(), _stderr_excerpt(), _valid_value()
 
 ### Community 86 - "test_t24_numero_de_paneles.py"
-Cohesion: 0.16
-Nodes (7): Panel, test_C1_matriz_24x18_dos_paneles_left_bottom_es_la_esperada(), test_con_la_configuracion_aplicada_panel_deja_su_linea_info(), _seis(), test_seis_paneles_cada_uno_se_enciende_2_s_con_su_color_ciclico(), test_seis_paneles_el_log_de_startanimation_da_los_leds_de_los_seis(), test_seis_paneles_el_nombre_en_el_log_usa_el_mismo_indice_que_el_color()
+Cohesion: 0.31
+Nodes (4): _seis(), test_seis_paneles_cada_uno_se_enciende_2_s_con_su_color_ciclico(), test_seis_paneles_el_log_de_startanimation_da_los_leds_de_los_seis(), test_seis_paneles_el_nombre_en_el_log_usa_el_mismo_indice_que_el_color()
 
 ### Community 87 - "png_de_tamano"
 Cohesion: 0.25
@@ -450,25 +458,33 @@ Nodes (3): entorno(), modulos(), registro_restaurado()
 Cohesion: 0.60
 Nodes (3): fallar(), paso(), install.sh script
 
+### Community 105 - "LedPanelCfg"
+Cohesion: 0.20
+Nodes (8): LedPanelCfg, chainX, chainY, firstCorner, panelHeight, panelWidth, pin, serpentine
+
+### Community 107 - "test_caracterizacion_debug.py"
+Cohesion: 0.60
+Nodes (3): _pancarta(), test_con_debug_1_el_bucle_usa_startAnimationTest_y_no_prueba_los_paneles(), test_startAnimationTest_muestra_una_ventana_por_frame_escalada_x10()
+
 ## Knowledge Gaps
 - **33 isolated node(s):** `apMode`, `gateway`, `led`, `mdnsEnabled`, `mdnsName` (+28 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 843 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 889 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **31 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `Fichas` connect `Fichas` to `PanelStop`, `ImageLoadError`, `Arquitectura: Panel Raspberry Pi, reorganización y arreglos`, `Tareas: Panel Raspberry Pi, reorganización y arreglos`, `Shutdown.py`?**
-  _High betweenness centrality (0.054) - this node is a cross-community bridge._
+- **Why does `Diseño: Visualizador de GIFs para ESP32 (firmware PlatformIO)` connect `Diseño: Visualizador de GIFs para ESP32 (firmware PlatformIO)` to `main.cpp`, `Diseño: Panel LED de Navidad en Raspberry Pi (Python)`, `ipToString`?**
+  _High betweenness centrality (0.057) - this node is a cross-community bridge._
 - **What connects `apMode`, `gateway`, `led` to the rest of the system?**
   _33 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `main.cpp` be split into smaller, more focused modules?**
-  _Cohesion score 0.13666666666666666 - nodes in this community are weakly interconnected._
-- **Why does `ImageLoadError` connect `ImageLoadError` to `Animation`, `PanelStop`, `Tareas: Panel Raspberry Pi, reorganización y arreglos`, `Shutdown.py`?**
-  _High betweenness centrality (0.049) - this node is a cross-community bridge._
+  _Cohesion score 0.14492753623188406 - nodes in this community are weakly interconnected._
+- **Why does `config_path()` connect `config_path` to `json`, `PanelStop`, `Tareas: Panel Raspberry Pi, reorganización y arreglos`, `Shutdown.py`?**
+  _High betweenness centrality (0.052) - this node is a cross-community bridge._
 - **Should `GifPlayer` be split into smaller, more focused modules?**
-  _Cohesion score 0.08505747126436781 - nodes in this community are weakly interconnected._
-- **Why does `PanelStop` connect `PanelStop` to `raspberry-panel/panel/LedMatrixAnimation.py`, `Shutdown.py`?**
+  _Cohesion score 0.0967741935483871 - nodes in this community are weakly interconnected._
+- **Why does `Fichas` connect `Fichas` to `PanelStop`, `ImageLoadError`, `test_t46_instalador.py`, `config_path`, `Tareas: Panel Raspberry Pi, reorganización y arreglos`, `Shutdown.py`?**
   _High betweenness centrality (0.040) - this node is a cross-community bridge._
 - **Should `run.py` be split into smaller, more focused modules?**
-  _Cohesion score 0.06553128470936691 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.06442577030812324 - nodes in this community are weakly interconnected._

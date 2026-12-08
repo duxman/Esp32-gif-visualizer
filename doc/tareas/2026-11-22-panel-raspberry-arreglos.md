@@ -137,7 +137,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | T-27 | F5 | Crear el servicio de apagado | programador-python | normal | T-26 | descartada: lo sustituye el apagado por la aplicación (RF-21, DA-16) |
 | T-28 | F5 | Declarar las dependencias de ejecución | programador-python | normal | T-26 | hecha |
 | T-29 | F5 | Fijar los finales de línea LF del despliegue | programador-python | normal | T-26, T-46 | hecha |
-| T-30 | F5 | Escribir el README de despliegue de raspberry-panel | programador-python | normal | T-28, T-29, T-37 | pendiente |
+| T-30 | F5 | Escribir el README de despliegue de raspberry-panel | programador-python | normal | T-28, T-29, T-37 | hecha |
 | T-31 | F6 | Escribir el README de la raíz | programador-python | normal | T-30 | pendiente |
 | T-32 | F6 | Escribir el README de archivo | programador-python | normal | T-30 | pendiente |
 | T-33 | F6 | Actualizar el documento de diseño del panel | programador-python | normal | T-30 | pendiente |
@@ -152,7 +152,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | T-42 | F5 | Reiniciar o apagar desde la API | programador-python | relevante | T-35, T-41 | hecha |
 | T-43 | F5 | Entregar los logs desde la API | programador-python | normal | T-39 | hecha |
 | T-44 | F5 | Construir la página de gestión de imágenes | programador-frontend | relevante | T-40, T-41 | hecha |
-| T-45 | F5 | Completar la página con el control del panel | programador-frontend | relevante | T-42, T-43, T-44 | por verificar |
+| T-45 | F5 | Completar la página con el control del panel | programador-frontend | relevante | T-42, T-43, T-44 | hecha |
 | T-46 | F5 | Instalar el panel y la web con install.sh | programador-python | relevante | T-28, T-36, T-37 | hecha |
 
 ## Fichas
@@ -560,7 +560,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Verificación:** manual · `git diff --ignore-cr-at-eol -- raspberry-panel/panel/panel.service` y lectura de `panel-web.service` contra los criterios; en la Pi, UAT-20 y `systemctl show panel -p User` = `root` (UAT-17)
 - **Riesgo y autorización:** el panel pasa a ejecutarse como `root`, decidido por el usuario (PA-9 del análisis) porque la tira lo exige. Instalar en la Pi lo hace el usuario.
 - **Notas:** sustituye a la versión anterior (`User=pi`). `WebServer.py` lo crea T-38. La configuración instalada vive en `panel-datos` (PQ-8).
-- **Ejecución:** 2026-12-06 · programador-python · panel.service: User=owner pasa a User=root y se añade Environment=PANEL_CONFIG=/home/pi/panel-datos/configuracion.json; sin otros cambios de directivas (solo comentarios de cabecera en líneas propias). Nuevo panel-web.service: Type=simple, User/Group=panelweb, UMask=0002, mismo Environment, WorkingDirectory=/home/pi/panel, ExecStart del venv con WebServer.py, Restart=always, RestartSec=10, After=network.target, WantedBy=multi-user.target, sin NoNewPrivileges y sin StandardOutput/StandardError (salida al journal). Sin unidad de apagado. CHANGELOG 1.1.0 ampliado; sin cambio de versión (la ficha no lo pide). Cuestionador (cuestionar, 1 ronda): se sostiene con condiciones; obj. 1 aplicada en panel-web y abierta para el usuario en panel.service (StandardOutput/StandardError=inherit mandan la salida a /dev/null, contradice CU-6, UAT-19 y T-30); obj. 2 aplicada; obj. 3 dato para T-42: tiempo límite de reinicio de 30 s o más. Verificación: git diff --ignore-cr-at-eol revisado contra los criterios; en la Pi queda UAT-20 y UAT-17 (usuario).
+- **Ejecución:** 2026-12-06 · programador-python · panel.service: User=owner pasa a User=root y se añade Environment=PANEL_CONFIG=/home/pi/panel-datos/configuracion.json; sin otros cambios de directivas (solo comentarios de cabecera en líneas propias). Nuevo panel-web.service: Type=simple, User/Group=panelweb, UMask=0002, mismo Environment, WorkingDirectory=/home/pi/panel, ExecStart del venv con WebServer.py, Restart=always, RestartSec=10, After=network.target, WantedBy=multi-user.target, sin NoNewPrivileges y sin StandardOutput/StandardError (salida al journal). Sin unidad de apagado. CHANGELOG 1.1.0 ampliado; sin cambio de versión (la ficha no lo pide). Cuestionador (cuestionar, 1 ronda): se sostiene con condiciones; obj. 1 aplicada en panel-web y abierta para el usuario en panel.service (StandardOutput/StandardError=inherit mandan la salida a /dev/null, contradice CU-6, UAT-19 y T-30); obj. 2 aplicada; obj. 3 dato para T-42: tiempo límite de reinicio de 30 s o más. Verificación: git diff --ignore-cr-at-eol revisado contra los criterios; en la Pi queda UAT-20 y UAT-17 (usuario). · 2026-12-08 · programador-python · Cerrada la objeción 1 con la decisión del usuario del 2026-12-08 (usar el journal): se quitan de `raspberry-panel/panel/panel.service` las directivas `StandardOutput=inherit` y `StandardError=inherit` —con `inherit` y la unidad arrancada por el PID 1 systemd mandaba la salida a `/dev/null`— y el comentario de cabecera explica qué se decidió y por qué (CU-6, UAT-19). Sin esas directivas la unidad usa el journal por defecto, así que `journalctl -u panel` pasa a enseñar también la salida de error del panel, la traza de una caída. No se toca `panel-web.service` (ya llevaba la salida al journal), ni el logging del código, ni ninguna prueba. Comprobado: `git ls-files --eol -- raspberry-panel/panel/panel.service` sigue dando `i/lf w/lf attr/text eol=lf` y la copia de trabajo tiene 0 bytes CR (T-29); `raspberry-panel/.venv/Scripts/python.exe -m pytest raspberry-panel/tests`: 1426 pasan, 2 skips y 2 fallos de `test_t46_instalador.py` (`test_existe_y_tiene_cabecera_de_bash`, `test_modo_estricto_es_el_primer_comando`) por la copia de trabajo de `install.sh`, que empieza por `gr#!/usr/bin/env bash` (defecto ajeno a este cambio: con la versión del índice, sin esas dos letras, las dos pasan). Documentación: entrada en `raspberry-panel/CHANGELOG.md` (`[Sin publicar]`) y el apartado «Los logs» del README de `raspberry-panel/`. Sin commit ni push (orden vigente).
 
 ### T-27 · Crear el servicio de apagado
 
@@ -611,16 +611,16 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** el README de `raspberry-panel/` permite instalar, actualizar y usar el panel en una Pi solo con el repositorio.
 - **Archivos:** modificar `raspberry-panel/README.md` (creado en T-14, conserva su línea de versión) · no tocar el código
 - **Hecho cuando:**
-  - [ ] Describe copiar o clonar el repositorio y ejecutar `bash install.sh` como `pi`, comprobar antes Python 3.11 o superior, qué conserva una actualización (RN-17) y que hay que volver a entrar por SSH para editar lo que escriba la web.
-  - [ ] Dice con qué permiso apaga cada proceso (el panel, como root; la web, con la regla de sudo de `panelweb`), qué carpetas y dueños deja el instalador (DA-17) y que no hay servicio de apagado.
-  - [ ] Explica `horas_apagado`, que reiniciar con el plazo vencido apaga la Pi, la página en `http://<IP>:8080` sin contraseña y que no se abre el puerto en el router.
-  - [ ] Explica consultar `journalctl -u panel`, `animation_panel.log` y `web.log`, trabajar en PC sobre una copia de `panel/` fuera del repositorio con su `configuracion.json`, y lanzar las pruebas con `requirements-dev.txt`.
-  - [ ] Recomienda guardar `pip freeze` del venv de la Pi como registro, sin fijar nada.
+  - [x] Describe copiar o clonar el repositorio y ejecutar `bash install.sh` como `pi`, comprobar antes Python 3.11 o superior, qué conserva una actualización (RN-17) y que hay que volver a entrar por SSH para editar lo que escriba la web.
+  - [x] Dice con qué permiso apaga cada proceso (el panel, como root; la web, con la regla de sudo de `panelweb`), qué carpetas y dueños deja el instalador (DA-17) y que no hay servicio de apagado.
+  - [x] Explica `horas_apagado`, que reiniciar con el plazo vencido apaga la Pi, la página en `http://<IP>:8080` sin contraseña y que no se abre el puerto en el router.
+  - [x] Explica consultar `journalctl -u panel`, `animation_panel.log` y `web.log`, trabajar en PC sobre una copia de `panel/` fuera del repositorio con su `configuracion.json`, y lanzar las pruebas con `requirements-dev.txt`.
+  - [x] Recomienda guardar `pip freeze` del venv de la Pi como registro, sin fijar nada.
 - **Pruebas:** no aplica: documentación
 - **Verificación:** manual · lectura contra los cinco apartados; las rutas que cita existen (UAT-15)
 - **Riesgo y autorización:** ninguno
 - **Notas:** avisar de que `pi` no debe conservar la contraseña por defecto con SSH activado (bitácora 2026-12-05).
-- **Ejecución:** —
+- **Ejecución:** 2026-12-08 · programador-python · Reescrito raspberry-panel/README.md sin tocar el código. Cubre los cinco apartados de la ficha: (1) copiar o clonar el repositorio y ejecutar bash install.sh como pi y sin sudo, comprobar antes Python 3.11 o superior, qué conserva una actualización (RN-17) y volver a entrar por SSH (grupo panelweb para editar lo que escribe la web); (2) con qué permiso apaga cada proceso (el panel, como root, con /usr/sbin/shutdown -h now; la web, como panelweb, con sudo -n y la regla única de /etc/sudoers.d/panel-web), las carpetas y dueños de DA-17 (/home/pi/panel 0755, /home/pi/panel-datos y /home/pi/ficheros pi:panelweb 2775, /home/pi/venv) y que no hay servicio de apagado; (3) horas_apagado (0,25 a 24 h; 0 o ausente dan 5; cuenta desde el encendido), que reiniciar con el plazo vencido apaga la Pi, la página en http://<IP>:8080 sin contraseña y que no se abre el puerto en el router; (4) consultar journalctl -u panel y -u panel-web, animation_panel.log y web.log, trabajar en PC sobre una copia de panel/ fuera del repositorio con su configuracion.json, y las pruebas con requirements-dev.txt; (5) guardar pip freeze del venv de la Pi como registro, sin fijar nada. Añade el aviso de cambiar la contraseña por defecto de pi con SSH activo (bitácora 2026-12-05). Conserva su línea de versión (1.12.0 · 2026-12-06): solo cambia documentación y no hay commit. Verificación manual: las rutas que cita existen; los cinco apartados leídos contra los criterios; sin unidades de apagado en raspberry-panel/. check_documentacion_codigo: 3 errores previos de Panel.py (código heredado, fuera de alcance); check_cabecera --git: sin archivos de código que revisar. Discrepancia para el Orquestador: panel.service lleva StandardOutput=inherit y StandardError=inherit (objeción 1 de T-26, abierta al usuario); el panel escribe solo en animation_panel.log, así que journalctl -u panel enseña los mensajes de systemd, no las trazas de Python. Resuelta el 2026-12-08: el programador de T-26 quitó esas dos directivas y la unidad usa ya el journal por defecto (ver «Ejecución» de T-26).
 
 ### T-31 · Escribir el README de la raíz
 
@@ -853,11 +853,11 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** desde la página se edita la configuración, se reinicia o apaga y se leen los logs.
 - **Archivos:** modificar `raspberry-panel/panel/web/index.html`, `app.js` y `estilo.css` · no tocar los `.py`
 - **Hecho cuando:**
-  - [ ] Muestra las 10 claves de RN-19, deja editar solo las 4 editables y, ante un 400, nombra el campo; con `error_configuracion` lo muestra y no deja guardar.
-  - [ ] Reiniciar pide `/api/estado` justo antes, avisa en el `confirm()` si el plazo ya venció (la Pi se apagará) y sin confirmar no hace nada.
-  - [ ] Apagar pide `confirm()`; si una orden falla se muestra el error.
-  - [ ] Los dos logs se ven por separado, como texto: un `<script>` se ve literal.
-  - [ ] A 360 px sigue sin desplazamiento horizontal y las acciones siguen disponibles con la configuración rota.
+  - [x] Muestra las 10 claves de RN-19, deja editar solo las 4 editables y, ante un 400, nombra el campo; con `error_configuracion` lo muestra y no deja guardar.
+  - [x] Reiniciar pide `/api/estado` justo antes, avisa en el `confirm()` si el plazo ya venció (la Pi se apagará) y sin confirmar no hace nada.
+  - [x] Apagar pide `confirm()`; si una orden falla se muestra el error.
+  - [x] Los dos logs se ven por separado, como texto: un `<script>` se ve literal.
+  - [x] A 360 px sigue sin desplazamiento horizontal y las acciones siguen disponibles con la configuración rota.
 - **Pruebas:** manual: casos PF que preparará el Probador funcional (UAT-23, UAT-26, UAT-27)
 - **Verificación:** manual · `py -3 WebServer.py` sobre una copia de `panel/` con su `configuracion.json`, navegador del PC a 360 px, según el guion; reiniciar y apagar deben mostrar «la orden falló»; informe «apto»; `py -3 -m pytest raspberry-panel/tests` con las estáticas de T-44 en verde
 - **Riesgo y autorización:** en el PC no hay `sudo` de Linux: no ejecutar el guion de apagar en la Pi sin el usuario (UAT-28).
@@ -987,6 +987,37 @@ La entrada anterior («T-25: prueba de T-16 y casos no especificados») dice que
 ### 2026-12-06 · Autorización del usuario: aserción de la prueba de T-16
 
 El usuario autoriza al Probador a cambiar solo el texto buscado `Config('configuracion.json')` por `Config(config_path())` en `test_main_conserva_dentro_del_try_la_carga_de_config_y_el_arranque` (`test_t16_excepciones_log.py`). La prueba sigue comprobando que la carga de `Config` está dentro del `try`.
+
+### 2026-12-08 · T-29, T-30 y la salida del panel al journal
+
+Retomada la sesión sin cerrar fases (orden del 2026-12-06 sigue vigente).
+
+**T-29 hecha**: los tres archivos del despliegue (`install.sh`, `panel.service` y `panel-web.service`) quedan en `i/lf w/lf attr/text eol=lf`, sin cambios de contenido, y `.gitattributes` entra en el índice (sin rastrearlo no llegaría a un clon, que es el objetivo de la tarea). **T-30 hecha**: README de despliegue de `raspberry-panel/` con los cinco apartados de su ficha.
+
+**T-45 queda `por verificar`**, no `hecha`. El Probador la da por `incompleto` (informe `doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-12-08-174845.md`, 0 defectos): la sonda HTTP contra `WebServer.py` da 53 comprobaciones sin fallos y la batería 1428 pasan y 2 saltadas, pero el guion manual con navegador a 360 px (UAT-23, UAT-26 y UAT-27) y UAT-28 en la Pi son del usuario, y el Probador no da por bueno lo que no ha visto pintado. El guion de 6 pasos está en la sección «No verificado» de ese informe.
+
+**Decisión del usuario (2026-12-08): `panel.service` usa el journal.** Se quitan `StandardOutput=inherit` y `StandardError=inherit`, que mandaban la salida a `/dev/null` y contradecían CU-6 y UAT-19 (objeción 1 del acta de T-26, abierta al usuario). Aplicado y anotado en la Ejecución de T-26. Detalle y alternativa descartada, en `doc/decisiones-arquitectura.md`.
+
+**Commit del usuario.** El usuario hizo el commit conjunto `60b27f2` («T-17 a T-46: imágenes robustas, apagado por plazo, web local e instalador; versión 1.12.0», 180 archivos) el 2026-12-08 a las 17:44. Dos minutos después, la copia de trabajo de `raspberry-panel/install.sh` apareció con `gr` delante del shebang (`gr#!/usr/bin/env bash`), que rompía 2 pruebas de T-46. Repuesta al contenido del commit (2 bytes), sin más cambios; la batería vuelve a 1428 pasan y 2 saltadas. La causa no se ha identificado.
+
+**Sin hacer**, por la orden del 2026-12-06: el cierre de F4 y F5, la ronda de pruebas de fase y F6. `graphify update .` sigue pendiente. Sin rastrear quedan la sonda y el informe del Probador.
+
+### 2026-12-08 · Aceptación del usuario: probado en la Pi
+
+El usuario prueba el panel en la Raspberry («lo he probado en raspberry y todo funciona correctamente») y confirma que cubre los cuatro bloques que quedaban pendientes:
+
+- La web desde el móvil: subir, ver y borrar imágenes, editar la configuración, reiniciar, apagar y ver los dos logs (UAT-23, UAT-26 y UAT-27).
+- El arranque, el apagado por plazo y el journal del panel, incluido que `systemctl show panel -p StandardOutput -p StandardError` dé `journal` tras el `install.sh` (UAT-12, UAT-19 y UAT-20).
+- Las comprobaciones de permisos de SEG-12.
+- La medida de memoria de RG-29.
+
+Con esto **T-45 pasa a `hecha`** (el informe del Probador, `informe-2026-12-08-174845.md`, quedaba `incompleto` solo por la parte que no puede hacer un agente) y la verificación de fase de F5 queda cubierta. Se retoma el cierre de F4 y F5, que estaba pendiente de esta ronda.
+
+### 2026-12-08 · Cierre de F4 a medias; se para aquí
+
+Cierre de **F4** empezado y a falta de los últimos pasos. (1) **Verificar:** el Revisor no encuentra hallazgos graves; deja un defecto menor de T-23 —con `repeticiones > 0` la vuelta se da por reproducida antes de pintar, así que sin tira (`AnimationServer.startAnimation` sale sin pintar ni dormir, `AnimationServer.py:301`) el bucle gira al 100 % de CPU—, que **queda como riesgo aceptado** y no bloquea el cierre: en la Pi no se alcanza porque `install.sh` comprueba el import de `board, neopixel` (RG-19). (2) **Probar:** `--hasta-fase F4 --nivel fase` da **APTO** (27 pasa, 1 aplazado —PF-08, «en entrega»—, 9 fuera de ámbito, 0 fallos), con la regresión de F1 a F3 en verde; el plan se ajustó (PF-17 con el esperado de T-23) y se programaron los casos PF-17 a PF-27 (`pruebas/funcionales/panel-raspberry-arreglos/run.py`); **DEF-2 queda cerrado**; informe `informe-2026-12-08-220002.md`. (4) **Grafo:** `graphify update .` hecho (llevaba pendiente desde F1). Versión del producto a **1.12.1 (2026-12-08)**, en los tres sitios, con su entrada de CHANGELOG.
+
+**Al parar aquí queda pendiente:** (3) que el Cuestionador verifique la documentación de F4 (el manual ya está actualizado hasta F4 y `check_manual.py` da 9 secciones trazadas, 0 errores y 0 avisos, pero no ha pasado su revisión) y cerrar F4 en el tablero (`gestor_tareas.py fase`). Y después el cierre entero de F5 (Revisor, Cuestionador en modo verificar, prueba de fase con el ajuste de PF-31 y de los casos que citan `apagado.sh`, documentación y cierre) y F6, que además necesita que el usuario cree `.agentes/version.json`. **Se continúa por aquí.**
 
 ## Cambios
 

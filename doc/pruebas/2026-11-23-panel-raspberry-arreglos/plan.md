@@ -1,9 +1,9 @@
 # Plan de pruebas funcionales: Panel Raspberry Pi, reorganización y arreglos
 
 - **Origen:** `doc/tareas/2026-11-22-panel-raspberry-arreglos.md` (aprobado 2026-11-23) · `doc/analisis/2026-11-22-panel-raspberry-arreglos.md` (RF-1 a RF-19, RN, UAT-1 a UAT-19) · `doc/arquitectura/2026-11-22-panel-raspberry-arreglos.md` · `doc/decisiones-arquitectura.md` (nota F0-bis, recuentos sobre `f25ee46`)
-- **Alcance:** todo el documento de tareas, F1 a F6 (F0 es solo lectura y no tiene casos). Los casos de F1 (PF-01 a PF-10 y PF-37) están escritos **y programados** en el script; los de F2 a F6 están en el plan y se programan al abrir su fase (dependen del código y de las pruebas que esa fase crea). Hasta entonces el arnés los da por «fuera de ámbito» con `--hasta-fase`.
+- **Alcance:** todo el documento de tareas, F1 a F6 (F0 es solo lectura y no tiene casos). Los casos de F1 a F4 (PF-01 a PF-27 y PF-37) están escritos **y programados** en el script; los de F5 y F6 están en el plan y se programan al abrir su fase (dependen del código y de las pruebas que esa fase crea). Hasta entonces el arnés los da por «fuera de ámbito» con `--hasta-fase`.
 - **Estado:** aprobado (2026-11-23)
-- **Script:** `py -3 pruebas/funcionales/panel-raspberry-arreglos/run.py --hasta-fase F1 --nivel fase --no-interactivo` (cierre de F1; en cada fase siguiente, `--hasta-fase F<n>`; en la entrega de F6, `--hasta-fase F6 --nivel entrega`). Desde F3 se lanza con el intérprete del venv, `raspberry-panel/.venv/Scripts/python.exe`, en lugar de `py -3`: el panel necesita sus dependencias
+- **Script:** `py -3 pruebas/funcionales/panel-raspberry-arreglos/run.py --hasta-fase F1 --nivel fase --no-interactivo` (cierre de F1; en cada fase siguiente, `--hasta-fase F<n>`; en la entrega de F6, `--hasta-fase F6 --nivel entrega`). Desde F3 se lanza con el intérprete del venv, `raspberry-panel/.venv/Scripts/python.exe`, en lugar de `py -3`: el panel necesita sus dependencias (Pillow) y los casos de F4 sintetizan imágenes
 
 ## Entorno y precondiciones
 
@@ -32,24 +32,24 @@
 
 | ID | Fase | Clase | Caso | Entradas | Requisitos | Tipo | Cuándo | Prioridad | Origen del esperado |
 |---|---|---|---|---|---|---|---|---|---|
-| PF-01 | F1 | positiva | Existen `raspberry-panel/panel/` y `raspberry-panel/ficheros/` con lo que dice RF-1; no `panel/` ni `ficheros/` en la raíz; ningún `.pyc` rastreado | E-1 | RF-1 | automática | siempre | alta | análisis UAT-1 · RF-1 |
+| PF-01 | F1 | positiva | Existen `raspberry-panel/panel/` (con `panel-web.service` de T-26 y sin `apagado.sh`, retirado por T-36) y `raspberry-panel/ficheros/BANNERS/` con las 12 pancartas (decisión del usuario 2026-12-06); no `panel/` ni `ficheros/` en la raíz; ningún `.pyc` rastreado | E-1 | RF-1, RF-15 | automática | siempre | alta | análisis UAT-1 · RF-1 · T-26, T-36 · decisión del usuario 2026-12-06 |
 | PF-02 | F1 | hostil | `.gitignore` ignora `__pycache__/` y los `.py[cod]` también en rutas con espacios y acentos, ignora log, `.idea/`, `desktop.ini`, `Thumbs.db`, y no ignora `*.pdn` ni el código | E-1 | RF-1 | automática | siempre | media | tarea T-03 «Hecho cuando» · RN-13 |
 | PF-03 | F1 | positiva | Cada archivo eliminado (133) tiene un par con sha256 idéntico en `raspberry-panel/` o `archivo/` | E-1 | RF-2 | automática | siempre | alta | análisis UAT-2 · RF-2 · RN-11 · F0-bis §1 |
-| PF-04 | F1 | positiva | Cada archivo único (104) está en `archivo/` con el mismo sha256 que en la línea base | E-1 | RF-3 | automática | siempre | alta | análisis UAT-3 · RF-3 · F0-bis §1 |
-| PF-05 | F1 | límite | Todo archivo de la línea base cae en un solo grupo (133 + 104 + 52 + 12 = 301), también los de nombre con espacios y acentos; no hay dos que vayan al mismo destino | E-1 | RF-2, RF-3 | automática | siempre | alta | F0-bis §1 (cuadre) · RNF-3 |
+| PF-04 | F1 | positiva | Cada archivo único (103) está en `archivo/` con el mismo sha256 que en la línea base | E-1 | RF-3 | automática | siempre | alta | análisis UAT-3 · RF-3 · F0-bis §1 |
+| PF-05 | F1 | límite | Todo archivo de la línea base cae en un solo grupo (133 eliminados + 103 archivados + 51 conservados + 12 `.pyc` + 2 retirados = 301), también los de nombre con espacios y acentos; no hay dos que vayan al mismo destino | E-1 | RF-2, RF-3 | automática | siempre | alta | F0-bis §1 (cuadre) · RNF-3 |
 | PF-06 | F1 | inválida | La comprobación no es vacía (mutación del propio oráculo): un archivado con otro contenido, un destino quitado y un eliminado sin su par se detectan | E-1 | RF-2, RF-3 | automática | siempre | media | RN-11 (solo se elimina con par idéntico) · invariante R3 |
-| PF-07 | F1 | positiva | Los 5 `.py` de `raspberry-panel/panel/` compilan y `import Config, Panel` funciona desde su carpeta | E-1 | RF-4 | automática | siempre | alta | análisis UAT-4 · RF-4 |
+| PF-07 | F1 | positiva | Los 5 `.py` de `raspberry-panel/panel/` (puede haber más módulos de fases posteriores) compilan y `import Config, Panel` funciona desde su carpeta | E-1 | RF-4 | automática | siempre | alta | análisis UAT-4 · RF-4 |
 | PF-08 | F1 | positiva | `pio run -d esp32 -e esp32dev` da SUCCESS con RAM 48 728 B y flash 890 553 B, sin usar la red | E-1 | RF-4 | automática | en entrega | alta | análisis UAT-4 · RNF-4 |
-| PF-09 | F1 | robustez | El firmware (`platformio.ini`, `src/`, `data/`) y `banner1..12.png` tienen en su sitio nuevo el mismo contenido que en la línea base | E-1 | RF-4 | automática | siempre | alta | análisis RF-4 («se demuestra que no cambiaron», RS-7) · invariante R2 |
-| PF-10 | F1 | inválida | El disco no tiene estados prohibidos: `git status` de las rutas del producto vacío (ni modificados ni sin rastrear), los 12 `.pyc` siguen en disco en su destino y compilar e importar no deja archivos nuevos (ni ignorados) | E-8 | RF-1, RF-4 | automática | siempre | media | análisis RF-1 y RN-13 («se mueve, no se borra») · invariante R2 |
+| PF-09 | F1 | robustez | El firmware (`platformio.ini`, `src/`, `data/`) y `banner1..12.png` (en `raspberry-panel/ficheros/BANNERS/`) tienen en su sitio nuevo el mismo contenido que en la línea base | E-1 | RF-4 | automática | siempre | alta | análisis RF-4 («se demuestra que no cambiaron», RS-7) · invariante R2 · decisión del usuario 2026-12-06 |
+| PF-10 | F1 | inválida | El disco no tiene restos: no hay archivos sin rastrear (ni ignorados) en las rutas del producto, los 12 `.pyc` siguen en disco en su destino y compilar e importar no deja archivos nuevos (ni ignorados). Las modificaciones de archivos rastreados son el cambio de fase normal y quedan como aviso (ajuste 2026-12-08) | E-8 | RF-1, RF-4 | automática | siempre | media | análisis RF-1 y RN-13 («se mueve, no se borra») · invariante R2 |
 | PF-37 | F1 | positiva | Cada commit de movimiento solo hace lo autorizado: T-03 solo `.gitignore` y la baja de los 12 `.pyc`; T-04 solo elimina los 133 de la lista; T-05 a T-07 solo renombrados al 100 % | E-1 | RF-4, RF-2 | automática | siempre | alta | análisis RF-4 y RS-4 · F0-bis §2 y §3 · tareas T-03 a T-07 |
 | PF-11 | F2 | positiva | `pytest raspberry-panel/tests` pasa entero sin librerías de hardware (C-1 a C-4, huellas de las 12 pancartas, modo DEBUG) | E-2, E-3 | RF-5, RF-17 | automática | siempre | alta | análisis UAT-5 · RF-5 · RF-17 |
-| PF-12 | F3 | robustez | Las pruebas de caracterización siguen congeladas: `git log` de `test_caracterizacion_*.py` y `conftest.py` solo muestra el commit de F2 y `git status` sobre ellas sale vacío | E-3 | RF-5, RF-17 | automática | siempre | alta | tarea DT-10 · invariante R2 |
+| PF-12 | F3 | robustez | Las pruebas de caracterización siguen congeladas: `git log` de `test_caracterizacion_*.py` y `conftest.py` solo muestra el commit de F2 y el autorizado del 2026-12-06, y `git status` sobre ellas sale vacío | E-3 | RF-5, RF-17 | automática | siempre | alta | tarea DT-10 · invariante R2 |
 | PF-13 | F3 | positiva | Crear un `Panel` con `LOGGING_CONFIG` deja la línea INFO «Total LEDs in panel: 864» del logger `Panel` en el log | E-2 | RF-6 | automática | siempre | alta | análisis UAT-6 · RF-6 |
 | PF-14 | F3 | positiva | Un único gestor de archivo sobre `animation_panel.log`, 26 214 400 B y 5 copias; la excepción de rotación figura con fecha en el análisis (RN-7) y en la memoria de decisiones | E-1 | RF-13 | automática | siempre | media | análisis UAT-13 · RF-13 · RN-7 |
 | PF-15 | F3 | positiva | Sin `configuracion.json`, y con una tira simulada que lanza al pintar: ERROR con traza en el log, código de salida 1 y error por stderr; `KeyboardInterrupt` y `SystemExit` no dejan esa línea | E-2, E-6 | RF-19 | automática | siempre | alta | análisis UAT-19 · RF-19 · RN-14 |
 | PF-16 | F3 | inválida | `configuracion.json` mal formado, vacío o con una clave obligatoria ausente: ERROR con la traza de la excepción en el log, código 1, error por stderr y sin colgarse (30 s). Con `panel_hor` o `panel_ver` = 0 (limitación conocida): sin error, el panel sigue en marcha sin pintar | E-2, E-6 | RF-19 | automática | siempre | media | análisis RF-19 y RN-14 · decisión del usuario 2026-11-23 («basta la traza») · decisión del usuario 2026-12-05 (DEF-1 aceptado) · invariante R4 |
-| PF-17 | F4 | hostil | Valores del catálogo en `velocidad`, `ancho`, `directorio` y `repeticiones` (NaN, 0, negativos, `1,5`, enormes, `../`, 100 000 caracteres, NUL): valor absurdo: si el proceso cae, ERROR con la traza en el log y código 1 (RF-19); en todo caso, sin colgarse (30 s). No se exige nombrar la clave. Excepción (T-23, RF-9, DEF-2): con `repeticiones` = 0 o negativa y archivos válidos, no es una caída ni pinta: cada vuelta deja 1 ERROR sin traza que incluye `repeticiones` y `repeticiones_gif` y espera 10 s (`time.sleep` simulado; tras 3 esperas el guion sale con 43 = esperando) | E-2 | RF-19, RF-9 | automática | siempre | media | análisis RF-19 y RN-14 · decisión del usuario 2026-11-23 («basta la traza») · invariante R4 |
+| PF-17 | F4 | hostil | Valores del catálogo en `velocidad`, `ancho`, `directorio` y `repeticiones` (NaN, 0, negativos, `1,5`, enormes, `../`, 100 000 caracteres, NUL): valor absurdo: si el proceso cae, ERROR con la traza en el log y código 1 (RF-19); en todo caso, sin colgarse (30 s). No se exige nombrar la clave. Excepciones (T-23, RF-9, RN-5, DEF-2): con `repeticiones` = 0 o negativa y archivos válidos, no es una caída ni pinta: cada vuelta deja 1 ERROR sin traza que incluye `repeticiones` y `repeticiones_gif` y espera 10 s; y con `directorio` inexistente (`../`), RN-5 da el mismo final: cada vuelta deja 1 ERROR sin traza que nombra el directorio y espera 10 s (`time.sleep` simulado; tras 3 esperas el guion sale con 43 = esperando) | E-2 | RF-19, RF-9 | automática | siempre | media | análisis RF-19, RN-14 y RN-5 · decisión del usuario 2026-11-23 («basta la traza») · invariantes R4, R3 |
 | PF-18 | F4 | límite | GIF de 1 frame de 48×18, 30×10, 1×1 y 48×17: 1 frame arriba a la izquierda, `repeticiones` veces, 250 ms; el animado sigue con `repeticiones_gif` | E-4 | RF-7 | automática | siempre | alta | análisis UAT-7 · RF-7 · RN-9 |
 | PF-19 | F4 | límite | GIF de 100×100, 100×40, 100×37, 49×18, 48×19, 48×18, 100×1, animados y no animados: 18×18, 45×18, 48×18, mínimo 1 px; ningún píxel fuera del panel | E-4 | RF-8 | automática | siempre | alta | análisis UAT-8 · RF-8 · RN-3 · RN-8 |
 | PF-20 | F4 | positiva | Un `.png` corrupto y un `.gif` truncado entre dos válidos: ERROR con ruta y causa, los válidos se reproducen y el bucle sigue | E-3, E-4, E-5 | RF-9 | automática | siempre | alta | análisis UAT-9 · RF-9 · RN-5 |
@@ -74,7 +74,7 @@
 
 - **Requisitos:** RF-1
 - **Precondiciones:** T-03 y T-06 hechas y confirmadas. Se lee el índice de git (`git ls-files`).
-- **Pasos:** el script lista el índice y comprueba: `raspberry-panel/panel/` con los 5 `.py` (`Animation`, `AnimationServer`, `Config`, `LedMatrixAnimation`, `Panel`), `configuracion.json`, `panel.service` y `apagado.sh`; `raspberry-panel/ficheros/banner1.png` a `banner12.png`; ningún rastreado bajo `panel/` ni `ficheros/` de la raíz y ninguna de esas carpetas en el disco; `animation_panel.log` no rastreado en `raspberry-panel/panel/` y sí en `archivo/raspberry-panel/`; `git ls-files "*.pyc"` vacío.
+- **Pasos:** el script lista el índice y comprueba: `raspberry-panel/panel/` con los 5 `.py` (`Animation`, `AnimationServer`, `Config`, `LedMatrixAnimation`, `Panel`), `configuracion.json`, `panel.service` y `panel-web.service` (T-26), y que `apagado.sh` ya no está (T-36); `raspberry-panel/ficheros/BANNERS/banner1.png` a `banner12.png`; ningún rastreado bajo `panel/` ni `ficheros/` de la raíz y ninguna de esas carpetas en el disco; `animation_panel.log` sin rastrear en ningún sitio (se retiró de `archivo/`); `git ls-files "*.pyc"` vacío.
 - **Resultado esperado:** todo lo anterior se cumple.
 
 ### PF-02 · `.gitignore` con rutas difíciles
@@ -95,14 +95,14 @@
 
 - **Requisitos:** RF-3
 - **Precondiciones:** T-07 hecha.
-- **Pasos:** de la misma clasificación, los que llegan a `archivo/` (104: 99 de `navidad/`, 4 banners antiguos y el log) se comparan por sha256 con su original en la línea base.
-- **Resultado esperado:** 104 y 0 diferencias. (Que exista `archivo/README.md` lo comprueba PF-33 en F6.)
+- **Pasos:** de la misma clasificación, los que llegan a `archivo/` (103: 99 de `navidad/`, 4 banners antiguos; el log archivado se retiró en 60b27f2 y sale del grupo) se comparan por sha256 con su original en la línea base.
+- **Resultado esperado:** 103 y 0 diferencias. (Que exista `archivo/README.md` lo comprueba PF-33 en F6.)
 
 ### PF-05 · Partición exacta, con nombres difíciles
 
 - **Requisitos:** RF-2, RF-3
 - **Precondiciones:** T-04 a T-07 hechas.
-- **Pasos:** se cuentan los 301 rastreados de la línea base en las tres carpetas y los 12 `.pyc`; se comprueba que 133 + 104 + 52 + 12 = 301, que hay al menos un nombre con espacio y uno con carácter no ASCII en el conjunto (si no, el caso no ataca lo que dice).
+- **Pasos:** se cuentan los 301 rastreados de la línea base en las tres carpetas y los 12 `.pyc`; se comprueba que 133 eliminados + 103 archivados + 51 conservados + 12 `.pyc` + 2 retirados (`panel/animation_panel.log` y `panel/apagado.sh`) = 301, que hay al menos un nombre con espacio y uno con carácter no ASCII en el conjunto (si no, el caso no ataca lo que dice).
 - **Resultado esperado:** el cuadre es exacto y los nombres difíciles están en un grupo.
 
 ### PF-06 · La comprobación no es vacía
@@ -166,13 +166,28 @@
 - **Precondiciones:** T-14 a T-16 hechas; venv con `requirements-dev.txt`.
 - **Pasos:** el script arranca `LedMatrixAnimation.py` como programa en una copia temporal del panel, con `neopixel`, `board` y `time.sleep` simulados y la ruta fija `/home/pi/panel/` redirigida a la copia. Tras 20 `show()` el panel se da por vivo (código 42). «Colgado» es no terminar ni seguir pintando en 30 s.
 - **Resultado esperado:** el de la tabla de casos. PF-14 añade que un log ya en 26 214 400 B rota a `.1`. En PF-16 con `panel_hor` o `panel_ver` = 0, «sigue sin pintar» se comprueba así: sigue vivo (42), el log da 0 LED en el panel, sin línea ERROR ni traza (la tira simulada de 0 LED lanzaría si se escribiera un píxel).
-- **PF-17** se ejecuta desde F4 (DEF-2 diferido a T-23). Su preparación y sus pasos son los de este apartado, con una diferencia: el `time.sleep` simulado cuenta las esperas de 10 s y a la tercera sale con 43 («esperando»); con `repeticiones` = 0 o negativa se espera ese 43, el log con un ERROR por vuelta con los dos valores y sin traza.
+- **PF-17** se ejecuta desde F4 (DEF-2 diferido a T-23). Su preparación y sus pasos son los de este apartado, con una diferencia: el `time.sleep` simulado cuenta las esperas de 10 s y a la tercera sale con 43 («esperando»). Con `repeticiones` = 0 o negativa se espera ese 43, el log con un ERROR por vuelta con los dos valores y sin traza; con `directorio` inexistente (`../no-existe`) el final es el mismo 43, con el ERROR que nombra el directorio (RN-5).
 
 ### Limitaciones conocidas
 
 - Con `panel_hor` o `panel_ver` = 0 el panel sigue en marcha sin pintar y sin error (DEF-1, aceptado por el usuario el 2026-12-05). No se comprobó con la librería real de la Pi.
 
-### PF-18 a PF-36
+### PF-18 a PF-27 · Cómo se ejecutan (F4)
+
+Todas usan el panel real (`LedMatrixAnimation.py`) como `__main__` en una copia temporal, con la tira pintada simulada, `time.sleep` simulado y un `/proc/uptime` falso (T-35 no apaga nada); el guion anota, por archivo, frames, tamaño, modo y duración. Las imágenes se sintetizan con Pillow en la carpeta que mira el panel. Códigos de salida: 42 (seguía en marcha), 43 (esperando sin reproducir nada, T-23) o el real si cae.
+
+- **PF-18** · GIF de 1 frame de 48×18, 30×10, 1×1 y 48×17 (1 frame, arriba a la izquierda, `repeticiones` veces, 250 ms) y un GIF animado de 3 frames (`repeticiones_gif`). Un PNG negro con un píxel rojo en (0, 0) cae en `matriz[0]`.
+- **PF-19** · GIF de 100×100, 100×40, 100×37, 49×18, 48×19, 48×18 y 100×1, animados y estáticos: se reducen a 18×18, 45×18, 48×18, 48×18, 45×18, 48×18 y 48×1 (RN-3), sin `IndexError`.
+- **PF-20** · Un `.png` corrupto y un `.gif` truncado entre dos válidos: ERROR con ruta y causa, los válidos se reproducen, el bucle sigue.
+- **PF-21** · PNG/GIF de 0 bytes, PNG con cuerpo cortado y GIF cortado a 2/3: se omiten enteros (sin frames parciales), con su causa.
+- **PF-22** · Directorio vacío, con uno y con todos los archivos rotos: 1 ERROR por vuelta que nombra el directorio y 3 esperas de 10 s (código 43).
+- **PF-23** · PNG de paleta 408×18 (73 frames RGB); PNG RGBA rojo con un píxel transparente (863 LED, el transparente apagado) y su control todo opaco (864); GIF de 1 frame en paleta (RGB); GIF animado con transparencia (99 LED). PF-11 sigue en verde por la regresión.
+- **PF-24** · PNG de 1, 48, 49 y 408 px de ancho y de modos `1`, `L`, `LA`, `P`, `RGB` y `RGBA`: frames según RN-1 y 250 ms.
+- **PF-25** · Archivos del catálogo (BOM, Latin-1, UTF-16, binario, NUL, línea de 1 MB) con extensión `.png`/`.gif`, PNG de 1×1 y de 1000×1000 y un nombre con espacios, acentos y mayúsculas: los rotos se omiten, los válidos se reproducen, sin traza sin capturar.
+- **PF-26** · Paneles 1×1, 2×1 y 3×2: sin `IndexError`, cada panel 2 s con el color de RN-6 (el 4 rojo, el 5 verde) y el log da los P0…Pn−1 del contador de LED.
+- **PF-27** · Tres vueltas con un archivo roto (misma causa cada vuelta, el válido igual cada vez); `KeyboardInterrupt` a mitad y una nueva ejecución correcta.
+
+### PF-28 a PF-36
 
 Se detallan paso a paso al abrir su fase, a partir del código y las pruebas que esa fase deja (la tabla ya fija qué se ataca y de dónde sale el esperado). Todas se comprueban con la tira simulada y `time.sleep` simulado, salvo las marcadas manual, mixta o aceptación (PF-34, PF-35, PF-36), que hace el usuario con el script guiándole o con `--respuestas`. En PF-36, UAT-17, el usuario antes ejecuta `systemctl show panel -p User` y debe dar `pi`; si no, se para y se pregunta (análisis UAT-17).
 
@@ -229,3 +244,8 @@ Se detallan paso a paso al abrir su fase, a partir del código y las pruebas que
 | 2026-12-05 | PF-17 pasa entero de F3 a F4; sus esperados no cambian (DEF-2 diferido a T-23) | Decisión del usuario vía Orquestador |
 | 2026-12-06 | PF-17: con `repeticiones` = 0 o negativa (se añade el valor 0 al catálogo) el esperado pasa de «cae con traza o sigue pintando» a «espera 10 s con 1 ERROR por vuelta con los dos valores y sin traza» (43 en el guion), porque T-23 convierte el giro sin pintar en espera. El resto de valores no cambia. Sin RF nuevo | Ficha de T-23 (criterio 4, nota) y refaseo del 2026-12-05 (DEF-2), pedido por el Orquestador |
 | 2026-12-06 | «Entorno y precondiciones»: aviso de que `pytest` no se ejecuta en la Pi con hardware (T-35: `main()` podría ejecutar el apagado real desde las pruebas de T-16 y T-25). Sin cambio de casos | Decisión del Orquestador (opción b), revisión de T-35 |
+| 2026-12-08 | Al cerrar F4: programados PF-18 a PF-27 y detallados sus pasos; los esperados salen de UAT-7 a UAT-11, RF-7 a RF-11 y RN-1 a RN-9. Script a 1.3.0 | Encargo del Orquestador, modo planificar/verificar (cierre de F4) |
+| 2026-12-08 | PF-17: se añade al esperado que con `directorio` inexistente (`../no-existe`) RN-5 da el mismo final 43 (vuelta sin reproducir nada, 1 ERROR que nombra el directorio y espera 10 s), no una caída. Es la otra mitad de DEF-2 que T-23 corrigió | Ficha de T-23 (nota de DEF-2) y regla de PF-22 · RN-5; verificado en la prueba de fase |
+| 2026-12-08 | PF-01, PF-09, PF-37: las 12 pancartas pasan a `raspberry-panel/ficheros/BANNERS/` y `panel/apagado.sh` deja de existir, así que la «Estructura nueva» y la partición de F1 se ajustan a la disposición vigente. Los recuentos pasan a 133 eliminados + 103 archivados + 51 conservados + 12 `.pyc` + 2 retirados (`panel/animation_panel.log` y `panel/apagado.sh`) = 301 | Decisión del usuario 2026-12-06 (pancartas a `BANNERS/`); T-36 elimina `apagado.sh`; commit del usuario 60b27f2 retira el log archivado |
+| 2026-12-08 | PF-01: el `animation_panel.log` ya no se rastrea en ningún sitio (se retiró `archivo/raspberry-panel/animation_panel.log` en 60b27f2). PF-07 acepta los `.py` nuevos de F5 en `raspberry-panel/panel/` (Shutdown, WebServer, WebActions). PF-12 admite el commit autorizado del 2026-12-06 (ruta de las pancartas y cabecera de la prueba) | Commit del usuario 60b27f2; T-37/T-38 a T-43 (módulos nuevos); excepción a DT-10 autorizada en la bitácora de 2026-12-06 |
+| 2026-12-08 | PF-10: el «ni modificados» solo describía el cierre de F1; tras F5 el producto cambia de fase en fase, así que PF-10 pasa a fallar solo por **restos** (archivos sin rastrear o ignorados) y deja las modificaciones de archivos rastreados como aviso. El `.pyc` en disco y «compilar no deja archivos nuevos» no cambian | Ajuste del Probador para que la regresión de F1 siga siendo re-ejecutable tras F5 |

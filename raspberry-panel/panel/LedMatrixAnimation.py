@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# Versión: 1.0.19
-# Última modificación: 2026-12-07 19:09 +01:00
+# Versión: 1.0.20
+# Última modificación: 2026-12-08 22:09 +01:00
 # Función: punto de entrada del panel LED; configura el log único (DA-3), lee la configuración, programa el apagado por plazo (T-35), lanza las animaciones de las pancartas (o el modo DEBUG), deja la tira apagada al recibir SIGTERM (T-37) y registra toda excepción no capturada antes de salir (DA-4).
 # This is a sample Python script.
 
@@ -39,8 +39,8 @@ import glob
 # Versión y fecha del producto (SemVer 2.0.0 e ISO 8601), DA-14. Sirven
 # para identificar la entrega del panel; las sincroniza tools/version.py
 # con la línea de versión de raspberry-panel/README.md.
-__version__ = "1.12.0"
-__date__ = "2026-12-06"
+__version__ = "1.12.1"
+__date__ = "2026-12-08"
 
 # Segundos de espera tras una vuelta que no reproduce ningún archivo (T-23,
 # RN-5): igualan RestartSec de systemd y evitan girar al 100 % de CPU.

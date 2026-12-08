@@ -700,3 +700,19 @@ Sin verificar:
 Veredicto: se sostiene. Las 10 objeciones están resueltas. Actas completas en `.agentes/registro/actas/`.
 
 Decide: el usuario. (Línea fija del formato vigente, añadida el 2026-12-07 al adaptar el acta; el acta original no la traía. Del resto solo cambia la puntuación de «Intentos de refutación, todos resisten:», que pasa a «Intentos de refutación: todos resisten.»)
+
+## 2026-12-08 · La salida del panel va al journal (cierre de la objeción 1 de T-26)
+
+**Decisión.** `panel.service` deja de llevar `StandardOutput=inherit` y `StandardError=inherit`. La unidad se queda con el valor por defecto de systemd (el journal), igual que `panel-web.service`.
+
+**Motivo.** Con un servicio que arranca el PID 1, `inherit` manda la salida a `/dev/null`: la causa de una caída del panel no llegaba a `journalctl -u panel`. Eso contradice CU-6 («los errores también salen por stderr, es decir, al journal de systemd») y UAT-19 («la causa de la caída solo está en el journal»). Es la objeción 1 del acta de cuestionamiento de T-26: se aplicó en `panel-web.service` y quedó abierta al usuario. La destapó el programador de T-30 al documentar el README de despliegue.
+
+**Impacto.** `journalctl -u panel` pasa a traer también la salida de error del panel, incluida la traza de una excepción no capturada (T-16 la registra y la relanza: con esto la causa de la caída se ve en el journal). `animation_panel.log` y el logging del código no cambian, y tampoco el usuario, los permisos ni el arranque de la unidad.
+
+**Archivos.** `raspberry-panel/panel/panel.service` · `raspberry-panel/README.md` (apartado «Los logs») · `raspberry-panel/CHANGELOG.md` (sección `[Sin publicar]` → `Fixed`).
+
+**Alternativa descartada.** Añadir un `StreamHandler` al logger de `LedMatrixAnimation.py` para que todas las trazas salieran además por stderr. Se descarta por ruido: multiplica la escritura del journal con cada imagen y cada vuelta, en una Pi Zero 2 W de 425 MB, y no hace falta para lo que piden CU-6 y UAT-19 (basta con la salida de error, incluida la traza de la caída).
+
+**Decide.** El usuario (2026-12-08), entre tres opciones: usar el journal, journal más todo el log por stderr, o dejarlo como estaba y corregir CU-6 y UAT-19. Elige la primera.
+
+**Riesgos y seguimiento.** Sin verificar: en el PC no se puede medir el destino real de la salida de systemd. Queda para la Pi, tras volver a ejecutar `install.sh`, que `systemctl show panel -p StandardOutput -p StandardError` dé `journal`, y las pruebas UAT-19 y UAT-20. El acta con la objeción 1 sigue en `.agentes-copia-20261207-185527-286340/.agentes/registro/actas/2026-12-06-124521-cuestionador-tecnico-t-26.md` (la carpeta viva `.agentes/registro/` no tiene `actas/`), marcada como «abierta»: esta entrada la cierra.
