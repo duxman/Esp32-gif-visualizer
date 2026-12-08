@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<!--
+  Página web del panel LED (DA-21, T-44): gestión de las imágenes desde el móvil.
+  Solo estructura: el comportamiento está en app.js y la presentación en estilo.css.
+  La CSP del servidor (default-src 'self') no admite código ni estilos en línea:
+  aquí no hay scripts con código, etiquetas de estilo ni atributos de evento.
+-->
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Panel LED · Imágenes</title>
+<link rel="stylesheet" href="estilo.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<main class="pagina">
+  <h1>Panel LED</h1>
+  <p class="nota">Las imágenes que subas o borres se aplican al reiniciar el panel.</p>
+
+  <!-- Avisos de las acciones (éxito o error); el lector de pantalla los anuncia al cambiar. -->
+  <p id="aviso" class="aviso" role="status" aria-live="polite"></p>
+
+  <!-- Subir una imagen (RF-23). El límite de 5 MB se comprueba también en app.js. -->
+  <section class="bloque" aria-labelledby="titulo-subir">
+    <h2 id="titulo-subir">Subir una imagen</h2>
+    <label for="archivo">Imagen PNG o GIF, de 5 MB como máximo</label>
+    <input id="archivo" class="campo-archivo" type="file" accept=".png,.gif,image/png,image/gif">
+    <button id="boton-subir" class="boton boton-principal" type="button" disabled>Subir</button>
+  </section>
+
+  <!-- Lista de imágenes con su vista previa y su botón de borrar (RF-22, RF-24). -->
+  <section class="bloque" aria-labelledby="titulo-lista">
+    <h2 id="titulo-lista">Imágenes del panel</h2>
+    <p id="estado-lista" class="estado-lista">Cargando las imágenes…</p>
+    <ul id="lista-imagenes" class="lista-imagenes"></ul>
+  </section>
+
+  <!--
+    Estado y configuración (RF-25, RN-19, T-45). Solo 4 claves se editan; las demás
+    se pintan desde app.js como texto, sin editar. Si la configuración no se puede
+    leer, se enseña el motivo y no se deja guardar.
+  -->
+  <section class="bloque" aria-labelledby="titulo-config">
+    <h2 id="titulo-config">Configuración</h2>
+    <p id="estado-config" class="estado-lista">Cargando la configuración…</p>
+    <p id="error-config" class="aviso es-error" role="alert"></p>
+    <p id="plazo-apagado" class="nota"></p>
+
+    <div class="campo">
+      <label for="campo-repeticiones">Repeticiones de cada imagen (entero de 1 a 100)</label>
+      <input id="campo-repeticiones" class="campo-numero" type="number" min="1" max="100" step="1" inputmode="numeric" autocomplete="off">
+    </div>
+    <div class="campo">
+      <label for="campo-repeticiones_gif">Repeticiones de cada GIF (entero de 1 a 100)</label>
+      <input id="campo-repeticiones_gif" class="campo-numero" type="number" min="1" max="100" step="1" inputmode="numeric" autocomplete="off">
+    </div>
+    <div class="campo">
+      <label for="campo-velocidad">Velocidad (de 0,01 a 10)</label>
+      <input id="campo-velocidad" class="campo-numero" type="number" min="0.01" max="10" step="any" inputmode="decimal" autocomplete="off">
+    </div>
+    <div class="campo">
+      <label for="campo-horas_apagado">Horas hasta el apagado (0, o de 0,25 a 24)</label>
+      <input id="campo-horas_apagado" class="campo-numero" type="number" min="0" max="24" step="any" inputmode="decimal" autocomplete="off">
+    </div>
+    <button id="boton-guardar" class="boton boton-principal" type="button" disabled>Guardar la configuración</button>
+    <p class="nota">La configuración guardada se aplica al reiniciar el panel.</p>
+
+    <h3>Valores que no se editan desde aquí</h3>
+    <dl id="config-fija" class="config-fija"></dl>
+  </section>
+
+  <!-- Reiniciar el panel y apagar la Raspberry (RF-26, T-45); siempre disponibles, también con la configuración rota. -->
+  <section class="bloque" aria-labelledby="titulo-control">
+    <h2 id="titulo-control">Reiniciar o apagar</h2>
+    <p class="nota">Al apagar, la conexión con esta página se corta y el panel no vuelve hasta que se desconecta y se conecta la alimentación.</p>
+    <div class="acciones">
+      <button id="boton-reiniciar" class="boton" type="button" disabled>Reiniciar el panel</button>
+      <button id="boton-apagar" class="boton boton-peligro" type="button" disabled>Apagar la Raspberry</button>
+    </div>
+  </section>
+
+  <!-- Logs del panel y de la web (RF-27, T-45): se pintan como texto, nunca como marcado. -->
+  <section class="bloque" aria-labelledby="titulo-logs">
+    <h2 id="titulo-logs">Logs</h2>
+    <button id="boton-logs" class="boton" type="button">Ver los últimos logs</button>
+    <p id="estado-logs" class="estado-lista"></p>
+    <h3>Panel</h3>
+    <pre id="log-panel" class="log" tabindex="0" aria-label="Log del panel"></pre>
+    <h3>Web</h3>
+    <pre id="log-web" class="log" tabindex="0" aria-label="Log de la web"></pre>
+  </section>
+</main>
+</body>
+</html>

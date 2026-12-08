@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# Versión: 1.0.0
-# Última modificación: 2026-11-27 06:17 +01:00
+# Versión: 1.0.1
+# Última modificación: 2026-12-06 13:12 +01:00
 # Función: huellas de las doce pancartas (modo, frames, duración y LED por frame) como referencia de no regresión.
 """Caracterización T-12: huellas de las doce pancartas (banner1.png a banner12.png).
 
@@ -45,7 +45,7 @@ def test_pancarta_banner_n_mantiene_modo_frames_duracion_y_huella(n, servidor_co
     from Animation import Animation
 
     modo, frames, huella = PANCARTAS[n]
-    ruta = str(FICHEROS / "banner{0}.png".format(n))
+    ruta = str(FICHEROS / "BANNERS" / "banner{0}.png".format(n))
     with Image.open(ruta) as original:
         assert original.mode == modo
 

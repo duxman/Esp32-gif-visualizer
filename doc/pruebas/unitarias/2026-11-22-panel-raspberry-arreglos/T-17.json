@@ -1,0 +1,62 @@
+{
+  "tarea": "T-17",
+  "documento": "doc/tareas/2026-11-22-panel-raspberry-arreglos.md",
+  "rojo": {
+    "fecha": "2026-12-06T08:13:17",
+    "orden": [
+      "f:/desarrollo/Esp32-gif-visualizer/raspberry-panel/.venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests"
+    ],
+    "codigo": 1,
+    "revision": "hecha",
+    "pruebas": [
+      {
+        "ruta": "raspberry-panel/tests/test_t17_rgb_sobre_negro.py",
+        "sha256": "d452f613e9c317fef0a3a4b93b7c0f0ba3396fc88330deac228bc56fb8b30dad"
+      },
+      {
+        "ruta": "raspberry-panel/tests/conftest.py",
+        "sha256": "102dd148cd9f6910f4706aec00c832175182a96192821d41c877e0d97f104496"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_debug.py",
+        "sha256": "b55412436c2bfa30ef139090b855344a63d2b3928a54919f6d69460ee703ca62"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_frames.py",
+        "sha256": "3800b508344fc2498b13056253a19b7eba820c130cb9b628433705a1f3d0b4e5"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_matriz_pintado.py",
+        "sha256": "86f762359fa052d8d4da5c2f7d985bd3e496df66cf1172bcc19c33c67a8934a2"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_pancartas.py",
+        "sha256": "62a66415ae786595d75c94bef7334d14db5e2c1ad52b7c93523c89244d58c0af"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t15_log_unico.py",
+        "sha256": "5abd4edaf420614b0c42d93143f4fa61fe362c93d6af5dfec102748d9a4a9c47"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t16_excepciones_log.py",
+        "sha256": "4e3cb922d38f6b25e8c023eda9b8c321dd9352411c61c92b0159db1b07defce6"
+      }
+    ],
+    "salida": "raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_png_rgba_alfa_parcial_se_mezcla_con_negro\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_png_ancho_transparente_se_compone_en_todos_los_frames\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_png_la_transparente_queda_negro_y_opaco_conserva_gris\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_png_paleta_con_indice_transparente_queda_apagado\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_png_paleta_con_alfa_por_indice_se_compone_sobre_negro\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_png_rgb_con_color_transparente_trns_queda_apagado\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_png_sin_transparencia_sale_rgb_con_su_color[1-1-esperado0]\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_png_sin_transparencia_sale_rgb_con_su_color[L-77-esperado1]\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_png_paleta_de_1x1_transparente_da_un_frame_rgb_negro\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_gif_de_un_frame_en_paleta_genera_frames_rgb\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_gif_animado_con_transparencia_compone_sus_frames_sobre_negro[2-segundo_000]\nFAILED raspberry-panel/tests/test_t17_rgb_sobre_negro.py::test_gif_animado_con_transparencia_compone_sus_frames_sobre_negro[1-segundo_001]\n======================== 14 failed, 73 passed in 1.78s ========================\n"
+  },
+  "verde": {
+    "fecha": "2026-12-06T08:14:38",
+    "orden": [
+      "f:/desarrollo/Esp32-gif-visualizer/raspberry-panel/.venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 0,
+    "pruebas_intactas": true
+  }
+}

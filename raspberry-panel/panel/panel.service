@@ -1,3 +1,8 @@
+# Unidad systemd del panel LED (LedMatrixAnimation.py).
+# Para qué: arranca el panel al encender la Pi y lo relanza si cae.
+# Corre como root porque la tira NeoPixel lo exige (PA-9, DA-16).
+# PANEL_CONFIG apunta a la configuración instalada, compartida con la web (DA-17, PQ-8).
+# Se instala en /etc/systemd/system/ con install.sh (T-30).
 [Unit]
 Description=Panel Service
 After=multi-user.target
@@ -11,7 +16,8 @@ RestartSec=10
 ExecStart=/home/pi/venv/bin/python3 /home/pi/panel/LedMatrixAnimation.py
 StandardOutput=inherit
 StandardError=inherit
-User=owner
+User=root
+Environment=PANEL_CONFIG=/home/pi/panel-datos/configuracion.json
 
 [Install]
 WantedBy=multi-user.target

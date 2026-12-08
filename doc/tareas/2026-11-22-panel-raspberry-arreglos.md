@@ -7,12 +7,12 @@
 
 ## Resumen
 
-Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25ee46`), se fijan con pruebas sin hardware los comportamientos del panel de la Raspberry Pi y después se arreglan los defectos Z-1, Z-2, Z-3, Z-4, Z-5, Z-7, Z-8, Z-9, Z-11 y Z-12, el modo de PC (RF-18) y la excepción no capturada (RF-19). Se deja el despliegue reproducible y la documentación al día. Solo se arregla: sin funcionalidad nueva, y lo más simple que funcione (cada arreglo vive en el módulo que ya tiene esa responsabilidad).
+Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25ee46`), se fijan con pruebas sin hardware los comportamientos del panel de la Raspberry Pi y después se arreglan los defectos Z-1, Z-2, Z-3, Z-4, Z-5, Z-7, Z-8, Z-9, Z-11 y Z-12, el modo de PC (RF-18) y la excepción no capturada (RF-19). Se deja el despliegue reproducible y la documentación al día. Los arreglos son lo más simple que funcione (cada uno en el módulo que ya tiene esa responsabilidad). La ampliación del 2026-12-05, dentro de F5, añade el instalador `install.sh`, el apagado programado por la propia aplicación y una página web de gestión en la red local.
 
 ## Alcance
 
-**Incluye:** reorganización del repositorio (RF-1 a RF-4), pruebas de caracterización (RF-5), los arreglos RF-6 a RF-15, RF-18 y RF-19, la documentación vigente (RF-16) y la comprobación de que no hay regresión (RF-17).
-**No incluye:** funcionalidad nueva, RU-3, Z-6, Z-10, Z-13; corregir el firmware ESP32 (solo se mueve); instalar o probar nada en la Pi desde el repositorio (lo hace el usuario); cambiar `directorio`, las rutas `/home/pi/...` ni las 5 horas de `apagado.sh`; recuperar lo que solo existía en `e23949d`; el cierre en la memoria de decisiones y la actualización del grafo, que son del cierre de fase del Orquestador.
+**Incluye:** reorganización del repositorio (RF-1 a RF-4), pruebas de caracterización (RF-5), los arreglos RF-6 a RF-15, RF-18 y RF-19, la documentación vigente (RF-16), la comprobación de que no hay regresión (RF-17) y la ampliación RF-20 a RF-27 con sus requisitos de seguridad SEG-1 a SEG-12, incluida la eliminación de `apagado.sh` (PA-11 del análisis).
+**No incluye:** funcionalidad nueva fuera de RF-20 a RF-27, RU-3, Z-6, Z-10, Z-13; corregir el firmware ESP32 (solo se mueve); instalar o probar nada en la Pi desde el repositorio (lo hace el usuario); cambiar `directorio` ni las rutas `/home/pi/...`; contraseña, HTTPS o acceso de fuera de la red local; desinstalador ni actualización automática (ver «Fuera de alcance» del análisis); recuperar lo que solo existía en `e23949d`; el cierre en la memoria de decisiones y la actualización del grafo, que son del cierre de fase del Orquestador.
 
 ## Requisitos
 
@@ -29,14 +29,34 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | RF-9 | Un archivo que no se puede cargar deja su causa en el log y se omite (Z-9) | RF-9 |
 | RF-10 | Toda imagen se reproduce en RGB, con la transparencia compuesta sobre negro (Z-2) | RF-10 |
 | RF-11 | La prueba de paneles y el contador de LEDs admiten cualquier número de paneles (Z-5) | RF-11 |
-| RF-12 | Despliegue reproducible: configuración de la carpeta del código, `User=pi` y documentación de instalación (Z-8) | RF-12 |
+| RF-12 | Despliegue reproducible: la configuración se lee de la carpeta del código (en la Pi, la ruta de `PANEL_CONFIG`, DA-17 y PQ-8), `panel.service` con `User=root` y documentación de instalación con `install.sh` (Z-8) | RF-12 |
 | RF-13 | Un único registro de log con rotación (Z-7), con la excepción a la práctica de logging escrita | RF-13 |
 | RF-14 | Dependencias de ejecución y de prueba declaradas por separado (Z-11) | RF-14 |
-| RF-15 | El servicio que ejecuta `apagado.sh` figura en el repositorio (Z-12) | RF-15 |
+| RF-15 | Sin servicio de apagado ni `apagado.sh`: el apagado lo programa la aplicación y el README dice con qué permiso apaga cada proceso (Z-12) | RF-15 (sustituido el 2026-12-05) |
 | RF-16 | La documentación vigente refleja el nuevo estado | RF-16 |
 | RF-17 | Sin regresión: colores, tiempos, mapeo de LEDs y orden de reproducción no cambian | RF-17 |
 | RF-18 | El modo simulación y el modo `DEBUG` = 1 siguen funcionando en PC (Windows) | RF-18 |
 | RF-19 | Toda excepción no capturada se registra con su traza antes de terminar el proceso | RF-19 |
+| RF-20 | `install.sh`, ejecutado como `pi`, instala el panel y la web y se puede repetir para actualizar sin perder configuración, logs ni imágenes | RF-20, RN-17 |
+| RF-21 | La aplicación apaga la Pi al cumplirse las horas configuradas desde el encendido y, con SIGTERM, deja la tira apagada | RF-21, RN-15, RN-16, RN-21 |
+| RF-22 | Página web de gestión en `http://<IP>:8080`, sin contraseña, solo red local, usable a 360 px y viva aunque el panel no arranque | RF-22, RN-20 |
+| RF-23 | Subir imágenes desde la página, validadas antes de guardarlas | RF-23, RN-18 |
+| RF-24 | Ver y borrar imágenes desde la página | RF-24 |
+| RF-25 | Editar la configuración desde la página, validada antes de guardarla | RF-25, RN-19 |
+| RF-26 | Reiniciar el panel y apagar la Pi desde la página, con confirmación | RF-26, RN-16 |
+| RF-27 | Ver desde la página las últimas 200 líneas de los dos logs, como texto | RF-27 |
+| SEG-1 | Nivel L1: toda salida escapada, CSP `default-src 'self'; frame-ancestors 'none'`, `nosniff`, vista previa solo como `image/png` o `image/gif` | §Seguridad SEG-1 |
+| SEG-2 | Cualquiera de la red local; un cliente con IP pública recibe 403 | SEG-2 |
+| SEG-3 | Sin contraseña (riesgo aceptado) | SEG-3 |
+| SEG-4 | Sin roles; una ruta fuera de las imágenes, la configuración o el log se rechaza | SEG-4 |
+| SEG-5 | Sin sesión; una acción sin testigo anti-CSRF o con otro `Origin` da 403 sin efecto | SEG-5 |
+| SEG-6 | Sin datos personales; HTTP sin cifrar | SEG-6 |
+| SEG-7 | Sin secretos; sin modo depuración; un error interno no muestra traza ni rutas | SEG-7 |
+| SEG-8 | Cada acción que cambia algo y cada rechazo, con hora e IP, en `web.log`, sin saltos de línea inyectados (ubicación: PQ-8) | SEG-8 |
+| SEG-9 | Un archivo subido que incumple RN-18 se rechaza y no queda en disco | SEG-9 |
+| SEG-10 | Ninguna salida a otros servicios | SEG-10 |
+| SEG-11 | Más de 6 MB da 413 sin guardar; espacio libre mínimo; sin límite de peticiones | SEG-11 |
+| SEG-12 | El panel como root; la web con usuario propio, sudo solo para reiniciar el panel y apagar, sin poder escribir el código, el venv ni las unidades | SEG-12 |
 
 ## Decisiones técnicas
 
@@ -48,7 +68,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | DT-4 | Errores de carga con `ImageLoadError` y omisión en el bucle: ver DA-5 | Ver DA-5 |
 | DT-5 | Normalización RGB sobre negro, ajuste de GIF y límites al pintar: ver DA-6, DA-7 y DA-8 | Ver DA-6 a DA-8 |
 | DT-6 | N paneles y configuración de la carpeta del código: ver DA-9 y DA-10 | Ver DA-9 y DA-10 |
-| DT-7 | Unidades systemd, dependencias, versión SemVer y finales LF: ver DA-11, DA-12, DA-14 y DA-15 | Ver DA-11, DA-12, DA-14 y DA-15 |
+| DT-7 | Dependencias, versión SemVer, finales LF y unidades systemd: ver DA-12, DA-14, DA-15 y DA-16 (DA-11 sustituida) | Ver DA-12 y DA-14 a DA-16 |
 | DT-8 | Pruebas en `raspberry-panel/tests/` sin puntos de inyección nuevos: ver DA-13 | Ver DA-13 |
 | DT-9 | Orden de fases según RS-1: línea base, reorganización, caracterización, arreglos (log, imágenes, despliegue) y documentación. Cada tarea de la reorganización es un commit (RNF-7), reversible con `git revert`. Los arreglos de más riesgo para lo que se ve (imágenes) van antes que los de despliegue | Una fase por cada fase del plan F0 a F7: más fases sin entregable propio. Un solo commit para toda la reorganización: no es reversible por partes |
 | DT-10 | Las pruebas de caracterización (C-1 a C-4, huellas de pancartas, modo DEBUG) las escribe **antes** el `probador-funcional` (modo pruebas unitarias) en archivos propios `raspberry-panel/tests/test_caracterizacion_*.py` que ninguna tarea posterior amplía, y pasan desde el primer momento: llevan «Pruebas: no aplica (caracterización sin rojo)» y no pasan por `tools/tdd.py` (el Orquestador las encarga primero al Probador, no al programador). Si una falla sobre el código sin corregir, la tarea queda `bloqueada` y vuelve al Probador. Al cerrar T-13 se anota el sha256 de esos archivos en «Ejecución» y cada rojo desde T-15 los incluye en `--pruebas`, de modo que `tdd.py verde` falla si cambian dentro de una tarea. `conftest.py` entra en el conjunto congelado (si una tarea posterior necesita fixtures nuevas, van en archivos propios). Como `tdd.py` solo compara del rojo al verde de cada tarea, la «Verificación de fase» de F3, F4 y F5 comprueba además que `git log --oneline -- raspberry-panel/tests/test_caracterizacion_*.py raspberry-panel/tests/conftest.py` solo muestra el commit de F2 (o el de T-14 si PA-1 no amplía C2) y que `git status --porcelain` sobre esas rutas sale vacío. Los arreglos sí llevan «Pruebas: tdd» | Marcarlas «tdd»: `tools/tdd.py rojo` rechaza unas pruebas que pasan («ROJO NO VÁLIDO»). Dejarlas sin congelar: nada detectaría un cambio posterior |
@@ -57,14 +77,20 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | DT-13 | La versión 1.0.0 nace en T-14, la primera tarea de los arreglos (DA-14); los commits de la reorganización siguen con la excepción C2. Los commits de F2 (solo pruebas, ningún producto cambia) y el de T-34 (README del ESP32) se tratan como la reorganización si el usuario amplía C2 (PA-1); si no, F2 no tiene commits propios hasta T-14 | Subir la versión en cada commit de la reorganización: ya está decidido que no. Mover T-14 a F2: contradice DA-14 |
 | DT-14 | El tablero exige roles `programador-…` (`check_tareas.py`). Las tareas de caracterización (T-09 a T-13) las ejecuta programador-python, que solo verifica y marca, con las pruebas escritas por el Probador (DT-10). El contenido de `doc/diseno/` (T-33) lo escribe el `ingeniero-inverso` por encargo del Orquestador, porque la política no deja a programador-python escribir ahí; programador-python solo verifica rutas y enlaces y marca la tarea | Que programador-python escriba `doc/diseno/`: el guardián lo bloquea. Sacar T-33 del tablero: pierde la trazabilidad de RF-16 |
 | DT-15 | Cada commit de tarea se hace con `git add -- <rutas de la tarea>`, sin `doc/tareas/**` ni `doc/pruebas/**` (que `gestor_tareas.py` y el registro de pruebas modifican durante la tarea y se confirman en el commit de cierre de fase). Toda comprobación de `git status` o de «solo renombrados» se acota a las rutas de la tarea | Comprobar sobre todo el árbol: nunca saldría limpio |
-| DT-16 | El entorno de la Pi (Python, Pillow, usuario del servicio, apagado existente, sudo) se consulta antes de usarlo (PA-2: requisito previo de T-19, T-26 y T-27; no bloquea la reorganización), no al desplegar, porque T-19 usa `Image.Resampling` (Pillow ≥ 9.1) en el código que corre en la Pi | Mirarlo solo en F5/F6: un Pillow antiguo convertiría en omitidos todos los GIF grandes sin que UAT-17 lo viera |
+| DT-16 | El entorno de la Pi se consulta antes de usarlo, no al desplegar, porque T-19 usa `Image.Resampling` (Pillow ≥ 9.1). Respondido el 2026-12-05 (bitácora): Python 3.13.5, Pillow 12.0.0, instalación nueva | Mirarlo solo en F5/F6: un Pillow antiguo convertiría en omitidos todos los GIF grandes sin que UAT-17 lo viera |
+| DT-17 | Ampliación: ver DA-16 a DA-23 (unidades y sudo, carpetas y `PANEL_CONFIG`, apagado, parada limpia, borde web, página, gestión web, instalador) | Ver ALT-5 a ALT-9 de la arquitectura |
+| DT-18 | Orden de la ampliación en F5: configuración y unidades; apagado, retirada de `apagado.sh` y parada limpia; borde web y una tarea por funcionalidad de la API; página en dos tareas del programador-frontend; instalador; finales LF y README. La parada limpia depende de T-21 (RG-25). F5 pasa a ser entregable: al cerrarla el usuario instala con `install.sh` y la usa | Una tarea por componente C-9 a C-13: C-11 no se puede verificar de una vez. Página antes que la API: no se puede comprobar. Partir F5 en dos fases: el usuario pidió la ampliación dentro de F5 |
+| DT-19 | La ampliación es funcionalidad nueva: el primer commit de F5 (T-25) sube MINOR (1.1.0); los demás, al menos PATCH. A mano mientras no exista `.agentes/version.json`, en `__version__` y `__date__` de `LedMatrixAnimation.py`, el README y el CHANGELOG a la vez | Subir solo PATCH: va contra el proceso común |
+| DT-20 | Pruebas de la página: T-44 lleva TDD con pruebas estáticas en pytest sobre los tres archivos. T-45 es manual, como excepción razonada, porque no hay ejecutor de JavaScript (AC-3); las pruebas estáticas deben seguir en verde | Un ejecutor de JavaScript (node, jsdom): dependencia nueva. Las dos en manual: nada protegería SEG-1 y SEG-10 en cambios posteriores |
 
 ## Preguntas abiertas
 
 | ID | Pregunta | Bloquea |
 |---|---|---|
-| PA-1 | ¿Se amplía la excepción C2 (commits sin subir versión) a los commits de F2 y T-34, y crea el usuario `.agentes/version.json` (dos sitios: constantes de `LedMatrixAnimation.py` y línea de versión del README) antes de empezar F3? | T-14 (y los commits de F2 si no se amplía) |
-| PA-2 | ¿Ejecuta el usuario en la Pi, una vez y de solo lectura, `/home/pi/venv/bin/python3 --version`, `/home/pi/venv/bin/python3 -c "import PIL; print(PIL.__version__)"`, `systemctl show panel -p User`, `systemctl list-unit-files` (buscar apagado) y `sudo -l`, y pasa la salida? | T-19, T-26, T-27 (no bloquea la reorganización ni T-01) |
+| PA-1 | Respondida (bitácora 2026-11-23 y 2026-11-27): C2 ampliada a F2 y T-34; se sigue sin `version.json` hasta que el usuario lo cree | — |
+| PA-2 | Respondida (bitácora 2026-12-05): datos de la Pi recibidos | — |
+| PA-3 | Respondida (bitácora 2026-12-06; DA-22, opción A): con la configuración ilegible, la web usa `DEFAULT_IMAGE_DIR` = `/home/pi/ficheros` y lo anota en `web.log`; se aplica en T-39 y T-40 | — |
+| PA-4 | ¿Se parte F5 (17 tareas; orientación de 3 a 8)? A: F5 intermedia «panel listo» (T-25, T-26, T-28, T-35 a T-37) y una fase nueva entregable con la web y el instalador. B: F5 entera, aceptando que no hay cierre ni `/clear` hasta el final | — |
 
 ## Fases
 
@@ -73,9 +99,9 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | F0 | Fijar la línea base y los recuentos antes de mover nada | Nota F0-bis en la memoria de decisiones y documentos previos en un commit | Solo lectura; sin casos de prueba | no | cerrada |
 | F1 | Reorganizar el repositorio sin cambiar comportamiento | Árbol `esp32/`, `raspberry-panel/`, `archivo/`; duplicados eliminados; firmware compila igual | UAT-1 a UAT-4 (casos PF-n que preparará el Probador funcional) | no | cerrada |
 | F2 | Fijar con pruebas el comportamiento actual del panel | `raspberry-panel/tests/` con C-1 a C-4, huellas de las 12 pancartas y modo DEBUG, todo en verde sobre el código sin corregir | UAT-5 (casos PF-n que preparará el Probador funcional) | no | cerrada |
-| F3 | Un único log y toda caída registrada | Log único con las trazas de los 5 módulos y la excepción no capturada registrada; versión 1.0.0 declarada | UAT-6, UAT-13 y UAT-19, más la comprobación de `git log` sobre las pruebas de caracterización (DT-10) (casos PF-n que preparará el Probador funcional) | no | en curso |
-| F4 | Todas las imágenes se muestran bien y un archivo roto no tumba el servicio | PNG y GIF de cualquier modo y tamaño se pintan dentro del panel; los rotos se omiten con su causa; N paneles | UAT-7 a UAT-11, más la comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | no | pendiente |
-| F5 | Despliegue reproducible y modo de PC intacto | Configuración de la carpeta del código, servicios, dependencias y README de despliegue | UAT-12, UAT-14, UAT-15 y UAT-18, más la comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | no | pendiente |
+| F3 | Un único log y toda caída registrada | Log único con las trazas de los 5 módulos y la excepción no capturada registrada; versión 1.0.0 declarada | UAT-6, UAT-13 y UAT-19, más la comprobación de `git log` sobre las pruebas de caracterización (DT-10) (casos PF-n que preparará el Probador funcional) | no | cerrada |
+| F4 | Todas las imágenes se muestran bien y un archivo roto no tumba el servicio | PNG y GIF de cualquier modo y tamaño se pintan dentro del panel; los rotos se omiten con su causa; N paneles | UAT-7 a UAT-11 y PF-17 (el Probador ajusta antes su esperado a T-23 y añade `repeticiones` = 0), más la comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | no | pendiente |
+| F5 | Instalar con una orden, apagar solo, gestionar desde el móvil y conservar el modo de PC | `install.sh` instala en la Pi el panel como root y la web como `panelweb`; apagado por la aplicación; página de gestión; README de despliegue | UAT-12, UAT-15, UAT-18 y UAT-22 a UAT-27 en PC; UAT-14, UAT-20, UAT-21, UAT-23 (móvil) y UAT-28 en la Pi por el usuario; con UAT-20, SEG-12 en la Pi: `sudo -l -U panelweb` lista solo las dos órdenes de DA-16, `id panelweb` no incluye `sudo`, y `sudo -u panelweb test -w` falla en `/home/pi/panel`, `/home/pi/panel/LedMatrixAnimation.py`, `/home/pi/panel/__pycache__`, `/home/pi/venv/bin/python3` y `/etc/systemd/system/panel.service` y funciona en `/home/pi/panel-datos` y `/home/pi/ficheros`; además la medida de memoria de RG-29 (150 MB como máximo; si se supera, se para y se consulta el diseño); el Probador ajusta antes PF-31 y los casos que citan `apagado.sh`; comprobación de `git log` de DT-10 (casos PF-n que preparará el Probador funcional) | sí | pendiente |
 | F6 | Documentación vigente y comprobación final en la Pi | READMEs, documento de diseño actualizado y UAT en la Pi | UAT-16 y UAT-17 (con un GIF animado mayor que el panel y un GIF de 1 frame en la Pi) más la regresión de F1 a F5 (casos PF-n que preparará el Probador funcional). Requisito previo: el usuario crea `.agentes/version.json` (dos sitios y expresiones de DA-14) y `py -3 tools/version.py --check` da que coinciden y que el CHANGELOG tiene la entrada (antes criterio 4 de T-14) | sí | pendiente |
 
 ## Tablero
@@ -98,24 +124,36 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 | T-14 | F3 | Declarar la versión 1.0.0 del panel | programador-python | normal | T-09, T-10, T-11, T-12, T-13 | hecha |
 | T-15 | F3 | Unificar el registro del log | programador-python | relevante | T-14 | hecha |
 | T-16 | F3 | Registrar toda excepción no capturada | programador-python | normal | T-15 | hecha |
-| T-17 | F4 | Convertir toda imagen a RGB sobre negro | programador-python | normal | T-16 | pendiente |
-| T-18 | F4 | Mostrar un GIF no animado como imagen estática | programador-python | normal | T-17 | pendiente |
-| T-19 | F4 | Reducir al panel los GIF mayores | programador-python | normal | T-18 | pendiente |
-| T-20 | F4 | Limitar el pintado a los límites del panel | programador-python | normal | T-19 | pendiente |
-| T-21 | F4 | Traducir los errores de carga de imágenes | programador-python | normal | T-20 | pendiente |
-| T-22 | F4 | Omitir los archivos que no cargan | programador-python | normal | T-21 | pendiente |
-| T-23 | F4 | Esperar cuando una vuelta no reproduce ningún archivo | programador-python | normal | T-22 | pendiente |
-| T-24 | F4 | Admitir cualquier número de paneles | programador-python | normal | T-23 | pendiente |
-| T-25 | F5 | Leer la configuración de la carpeta del código | programador-python | normal | T-24 | pendiente |
-| T-26 | F5 | Cambiar el usuario de panel.service a pi | programador-python | normal | T-25 | pendiente |
-| T-27 | F5 | Crear el servicio de apagado | programador-python | normal | T-26 | pendiente |
-| T-28 | F5 | Declarar las dependencias de ejecución | programador-python | normal | T-27 | pendiente |
-| T-29 | F5 | Fijar los finales de línea LF de los servicios | programador-python | normal | T-27 | pendiente |
-| T-30 | F5 | Escribir el README de despliegue de raspberry-panel | programador-python | normal | T-28, T-29 | pendiente |
+| T-17 | F4 | Convertir toda imagen a RGB sobre negro | programador-python | normal | T-16 | hecha |
+| T-18 | F4 | Mostrar un GIF no animado como imagen estática | programador-python | normal | T-17 | hecha |
+| T-19 | F4 | Reducir al panel los GIF mayores | programador-python | normal | T-18 | hecha |
+| T-20 | F4 | Limitar el pintado a los límites del panel | programador-python | normal | T-19 | hecha |
+| T-21 | F4 | Traducir los errores de carga de imágenes | programador-python | normal | T-20 | hecha |
+| T-22 | F4 | Omitir los archivos que no cargan | programador-python | normal | T-21 | hecha |
+| T-23 | F4 | Esperar cuando una vuelta no reproduce ningún archivo | programador-python | normal | T-22 | hecha |
+| T-24 | F4 | Admitir cualquier número de paneles | programador-python | normal | T-23 | hecha |
+| T-25 | F5 | Leer la configuración de la carpeta del código | programador-python | normal | T-24 | hecha |
+| T-26 | F5 | Definir las unidades systemd del panel como root | programador-python | relevante | T-25 | hecha |
+| T-27 | F5 | Crear el servicio de apagado | programador-python | normal | T-26 | descartada: lo sustituye el apagado por la aplicación (RF-21, DA-16) |
+| T-28 | F5 | Declarar las dependencias de ejecución | programador-python | normal | T-26 | hecha |
+| T-29 | F5 | Fijar los finales de línea LF del despliegue | programador-python | normal | T-26, T-46 | hecha |
+| T-30 | F5 | Escribir el README de despliegue de raspberry-panel | programador-python | normal | T-28, T-29, T-37 | pendiente |
 | T-31 | F6 | Escribir el README de la raíz | programador-python | normal | T-30 | pendiente |
 | T-32 | F6 | Escribir el README de archivo | programador-python | normal | T-30 | pendiente |
 | T-33 | F6 | Actualizar el documento de diseño del panel | programador-python | normal | T-30 | pendiente |
 | T-34 | F6 | Ajustar el README del ESP32 a su carpeta | programador-arduino | normal | T-30 | pendiente |
+| T-35 | F5 | Apagar la Pi al vencer el plazo configurado | programador-python | relevante | T-25 | hecha |
+| T-36 | F5 | Eliminar el script apagado.sh sustituido | programador-python | relevante | T-35 | hecha |
+| T-37 | F5 | Dejar la tira apagada al recibir SIGTERM | programador-python | relevante | T-21, T-35 | hecha |
+| T-38 | F5 | Servir la web local con su borde de seguridad | programador-python | relevante | T-25 | hecha |
+| T-39 | F5 | Gestionar las imágenes guardadas desde la API | programador-python | relevante | T-38 | hecha |
+| T-40 | F5 | Subir imágenes validadas desde la API | programador-python | relevante | T-21, T-39 | hecha |
+| T-41 | F5 | Editar la configuración desde la API | programador-python | relevante | T-35, T-39 | hecha |
+| T-42 | F5 | Reiniciar o apagar desde la API | programador-python | relevante | T-35, T-41 | hecha |
+| T-43 | F5 | Entregar los logs desde la API | programador-python | normal | T-39 | hecha |
+| T-44 | F5 | Construir la página de gestión de imágenes | programador-frontend | relevante | T-40, T-41 | hecha |
+| T-45 | F5 | Completar la página con el control del panel | programador-frontend | relevante | T-42, T-43, T-44 | por verificar |
+| T-46 | F5 | Instalar el panel y la web con install.sh | programador-python | relevante | T-28, T-36, T-37 | hecha |
 
 ## Fichas
 
@@ -371,15 +409,15 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** toda imagen que sale de `Animation` está en modo RGB, con la transparencia compuesta sobre negro (DA-6, RN-4).
 - **Archivos:** modificar `raspberry-panel/panel/Animation.py` (una función privada de normalización, aplicada al empezar `generateFrames` y a cada frame de `loadAnimatedGif`) · no tocar `colourTuple` ni `AnimationServer.py`
 - **Hecho cuando:**
-  - [ ] Un PNG de paleta de 408×18 genera 73 frames en modo RGB y `startAnimation` los pinta sin excepción.
-  - [ ] Un PNG RGBA con un píxel rojo totalmente transparente deja ese LED apagado.
-  - [ ] Un GIF de 1 frame en modo paleta genera frames RGB, y un GIF animado con transparencia compone sus frames sobre negro.
-  - [ ] Las huellas de `banner1.png` a `banner12.png` de T-12 y C-1 a C-4 pasan sin tocarlas; si una huella difiere, se para y se pregunta al usuario antes de seguir (RN-4).
+  - [x] Un PNG de paleta de 408×18 genera 73 frames en modo RGB y `startAnimation` los pinta sin excepción.
+  - [x] Un PNG RGBA con un píxel rojo totalmente transparente deja ese LED apagado.
+  - [x] Un GIF de 1 frame en modo paleta genera frames RGB, y un GIF animado con transparencia compone sus frames sobre negro.
+  - [x] Las huellas de `banner1.png` a `banner12.png` de T-12 y C-1 a C-4 pasan sin tocarlas; si una huella difiere, se para y se pregunta al usuario antes de seguir (RN-4).
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-17`; `py -3 -m pytest raspberry-panel/tests`
 - **Riesgo y autorización:** cambia lo que se ve con transparencias: aceptado por el usuario (PA-3, RN-4). Las huellas de T-12 son la comprobación de que las 12 pancartas no cambian. Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
 - **Notas:** `Panel.py` y `colourTuple` no se tocan (RN-12). El PNG de paleta de las pruebas se sintetiza en `tmp_path`.
-- **Ejecución:** —
+- **Ejecución:** 2026-12-06 · Animation.py añade _toRgbOnBlack (convert RGBA + alpha_composite sobre negro opaco + RGB), aplicada al empezar generateFrames (sobre una copia local, self.imagen intacta) y a cada frame de loadAnimatedGif (DA-6, RN-4). colourTuple, Panel.py y AnimationServer.py sin tocar. tdd.py verde registrado (doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-17.json), pruebas intactas; pytest raspberry-panel/tests con el Python del venv: 87 passed, huellas de banner1 a banner12 (T-12, ahora en ficheros/BANNERS/) y C-1 a C-4 sin cambios. Versión 1.0.3 y fecha 2026-12-06 a mano en __version__/__date__, README y CHANGELOG. check_cabecera estampada en los 2 archivos de producto; check_documentacion_codigo: 2 errores heredados (docstring de módulo y loadFile), fuera de alcance. 2026-12-06 · El usuario aceptó expresamente el verde con la huella cambiada (bitácora 2026-12-06, T-17: verde aceptado con la huella cambiada); el Probador estampó la cabecera de tests/test_t17_rgb_sobre_negro.py (check_cabecera --git: 0 errores) y gestor_tareas pasó T-17 a hecha. Sin commit por orden del usuario.
 
 ### T-18 · Mostrar un GIF no animado como imagen estática
 
@@ -387,14 +425,14 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** un `.gif` de un solo frame que cabe en el panel se muestra como una imagen estática, `repeticiones` veces (DA-7, RN-9).
 - **Archivos:** modificar `raspberry-panel/panel/Animation.py` · no tocar `AnimationServer.py`
 - **Hecho cuando:**
-  - [ ] Un `.gif` de 48×18 o menor y de 1 frame genera 1 frame, con `is_animated` = False y duración `velocidad` × 1000 ms (250 ms).
-  - [ ] El frame se pinta arriba a la izquierda y se repite `repeticiones` veces, no `repeticiones_gif`.
-  - [ ] Un GIF animado se reproduce igual que antes, con `repeticiones_gif`.
+  - [x] Un `.gif` de 48×18 o menor y de 1 frame genera 1 frame, con `is_animated` = False y duración `velocidad` × 1000 ms (250 ms).
+  - [x] El frame se pinta arriba a la izquierda y se repite `repeticiones` veces, no `repeticiones_gif`.
+  - [x] Un GIF animado se reproduce igual que antes, con `repeticiones_gif`.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-18`; `py -3 -m pytest raspberry-panel/tests`
 - **Riesgo y autorización:** ninguno de borrado. Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
 - **Notas:** un GIF no animado se trata como un PNG: la pasa por `generateFrames`, que ya lo normaliza (T-17). Se ve 250 ms × `repeticiones` (confirmado por el usuario, PQ-4; riesgo RG-6). Un GIF no animado mayor que el panel lo cubre T-19.
-- **Ejecución:** —
+- **Ejecución:** 2026-12-06 · Animation.loadFile: un .gif no animado va a generateFrames como un PNG (DA-7, RN-9); AnimationServer.py sin tocar. Canal prueba con el Probador (1 ronda): la prueba de pintado arriba a la izquierda esperaba apagado un LED de fondo verde opaco; el Probador la corrigió (GIF con transparente=True). pytest raspberry-panel/tests con el venv: 94 passed. tdd.py verde rechazado: la huella de test_t18_gif_estatico.py cambió desde el rojo. Versión 1.0.4 y fecha 2026-12-06 a mano en __version__, README y CHANGELOG; check_cabecera estampada en los 2 archivos de producto. 2026-12-06 · El usuario aceptó expresamente el verde con la huella cambiada (bitácora 2026-12-06); el Probador estampó la cabecera de tests/test_t18_gif_estatico.py (check_cabecera --git: 0 errores). Criterios marcados. gestor_tareas rechaza «hecha» porque T-18.json no tiene verde (tdd.py verde sigue rechazando la huella). Sin commit por orden del usuario.
 
 ### T-19 · Reducir al panel los GIF mayores
 
@@ -402,16 +440,16 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** un GIF, animado o no, mayor que el panel se reduce hasta caber, en la esquina superior izquierda (DA-7, RN-3).
 - **Archivos:** modificar `raspberry-panel/panel/Animation.py` (`loadFile` y `loadAnimatedGif`) · no tocar `AnimationServer.py`
 - **Hecho cuando:**
-  - [ ] Con panel de 48×18, un GIF de 100×100 da frames de 18×18, uno de 100×40 da 45×18 y uno de 100×37 da 48×18.
-  - [ ] Un GIF de 30×10 o de 48×18 no se toca.
-  - [ ] Todos los frames de un GIF tienen el mismo tamaño final, calculado una vez con el tamaño del GIF (`s = min(ancho_total/w, altura_total/h)`, lados redondeados y limitados a `[1, ancho_total] × [1, altura_total]`), con el filtro `Image.Resampling.NEAREST`.
-  - [ ] Un GIF animado se procesa frame a frame (normaliza, ajusta y guarda), sin guardar frames a tamaño original, y un GIF no animado mayor se reduce igual.
-  - [ ] Los PNG no se reducen: siguen RN-1.
+  - [x] Con panel de 48×18, un GIF de 100×100 da frames de 18×18, uno de 100×40 da 45×18 y uno de 100×37 da 48×18.
+  - [x] Un GIF de 30×10 o de 48×18 no se toca.
+  - [x] Todos los frames de un GIF tienen el mismo tamaño final, calculado una vez con el tamaño del GIF (`s = min(ancho_total/w, altura_total/h)`, lados redondeados y limitados a `[1, ancho_total] × [1, altura_total]`), con el filtro `Image.Resampling.NEAREST`.
+  - [x] Un GIF animado se procesa frame a frame (normaliza, ajusta y guarda), sin guardar frames a tamaño original, y un GIF no animado mayor se reduce igual.
+  - [x] Los PNG no se reducen: siguen RN-1.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-19`; `py -3 -m pytest raspberry-panel/tests`
 - **Riesgo y autorización:** cambia lo que se ve con GIF grandes: aceptado por el usuario (PA-1 del análisis). Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
 - **Notas:** `Image.Resampling` exige Pillow ≥ 9.1 en la Pi. Requisito previo (PA-2, DT-16): antes de empezar, el usuario pasa la salida de `/home/pi/venv/bin/python3 --version` y `/home/pi/venv/bin/python3 -c "import PIL; print(PIL.__version__)"`, que se anota en el apartado 7 de la nota F0-bis de `doc/decisiones-arquitectura.md`; si Python < 3.11 o Pillow < 9.1, la tarea queda `bloqueada` y se pregunta al usuario. NEAREST porque no crea colores que no estén en el GIF. Un GIF no animado reducido sigue por `generateFrames` como un PNG y da 1 frame con `repeticiones`.
-- **Ejecución:** —
+- **Ejecución:** 2026-12-06 · Animation.py añade _fitSize (s = min(ancho_total/w, altura_total/h), lados redondeados y limitados a [1, panel]; None si el GIF cabe: nunca agranda), calculado una vez por GIF. loadAnimatedGif reduce cada frame normalizado con Image.Resampling.NEAREST antes de guardarlo; loadFile reduce el GIF no animado mayor (RGB sobre negro + NEAREST) antes de generateFrames. PNG sin tocar (RN-1); AnimationServer.py sin tocar. Requisito previo PA-2 cumplido (Pi: Python 3.13.5, Pillow 12.0.0). tdd.py verde registrado (doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-19.json); pytest raspberry-panel/tests con el venv: 113 passed. Versión 1.0.5 y fecha 2026-12-06 a mano en __version__/__date__, README y CHANGELOG; cabeceras de Animation.py (1.0.3) y LedMatrixAnimation.py (1.0.4) estampadas, 0 errores. Pruebas no tocadas. Sin commit por orden del usuario.
 
 ### T-20 · Limitar el pintado a los límites del panel
 
@@ -419,14 +457,14 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** `startAnimation` no escribe ningún LED con un píxel fuera del panel (DA-8, RN-8).
 - **Archivos:** modificar `raspberry-panel/panel/AnimationServer.py` · no tocar `Animation.py`
 - **Hecho cuando:**
-  - [ ] `startAnimation` recorre solo `0 ≤ x < min(frame.width, ancho_total)` y `0 ≤ y < min(frame.height, altura_total)`, y sustituye a la comprobación `matrix_index < len(panel.matriz)`.
-  - [ ] Con un frame de 100×100 sintético sobre un panel de 48×18, ningún píxel con `x ≥ 48` o `y ≥ 18` llega a un LED, y el píxel `(47, 0)` sí llega a `matriz[47]`.
-  - [ ] C-4 pasa sin tocarla.
+  - [x] `startAnimation` recorre solo `0 ≤ x < min(frame.width, ancho_total)` y `0 ≤ y < min(frame.height, altura_total)`, y sustituye a la comprobación `matrix_index < len(panel.matriz)`.
+  - [x] Con un frame de 100×100 sintético sobre un panel de 48×18, ningún píxel con `x ≥ 48` o `y ≥ 18` llega a un LED, y el píxel `(47, 0)` sí llega a `matriz[47]`.
+  - [x] C-4 pasa sin tocarla.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-20`; `py -3 -m pytest raspberry-panel/tests`
 - **Riesgo y autorización:** toca el único punto que escribe LEDs (zona frágil con C-4 hecha en T-11). Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
 - **Notas:** es la segunda defensa de RF-8: aunque T-19 reduzca los GIF, un frame mayor por otro camino no debe desbordar.
-- **Ejecución:** —
+- **Ejecución:** 2026-12-06 · AnimationServer.startAnimation recorre solo 0<=x<min(frame.width, ancho_total) y 0<=y<min(frame.height, altura_total) (DA-8, RN-8) y quita la comprobacion matrix_index < len(panel.matriz); Animation.py sin tocar. tdd.py verde registrado (doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-20.json); pytest raspberry-panel/tests con el venv: 118 passed (C-4 incluida, sin tocar). Version 1.0.6 y fecha 2026-12-06 a mano en __version__, README y CHANGELOG; cabeceras de AnimationServer.py (1.0.2) y LedMatrixAnimation.py (1.0.5) estampadas, 0 errores. Pruebas no tocadas. Sin commit por orden del usuario.
 
 ### T-21 · Traducir los errores de carga de imágenes
 
@@ -434,15 +472,16 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** un archivo que no se puede cargar lanza `ImageLoadError` con la ruta y la causa original, y un GIF roto se descarta entero (DA-5).
 - **Archivos:** modificar `raspberry-panel/panel/Animation.py` (definir `ImageLoadError(Exception)`; `loadFile` cambia su `except:` por `except Exception as err: raise ImageLoadError(f"{ruta}: {type(err).__name__}: {err}") from err`; `loadAnimatedGif` deja de capturar errores) · no tocar `LedMatrixAnimation.py`
 - **Hecho cuando:**
-  - [ ] Un `.png` con contenido corrupto lanza `ImageLoadError` cuyo mensaje es `«<ruta>: <TipoOriginal>: <mensaje>»` y cuyo `__cause__` es la excepción original.
-  - [ ] Un `.gif` truncado o corrupto lanza `ImageLoadError` y no entrega frames parciales.
-  - [ ] Un archivo de longitud 0 lanza `ImageLoadError`.
-  - [ ] Ninguna imagen válida de las de DE-4 a DE-5 (modos `1`, `L`, `LA`, `P`, `P` con transparencia, `RGB` y `RGBA`; GIF de 1 frame y animados, menores, iguales y mayores que el panel) lanza `ImageLoadError`.
+  - [x] Un `.png` con contenido corrupto lanza `ImageLoadError` cuyo mensaje es `«<ruta>: <TipoOriginal>: <mensaje>»` y cuyo `__cause__` es la excepción original.
+  - [x] Un `.gif` truncado o corrupto lanza `ImageLoadError` y no entrega frames parciales.
+  - [x] Un archivo de longitud 0 lanza `ImageLoadError`.
+  - [x] Ninguna imagen válida de las de DE-4 a DE-5 (modos `1`, `L`, `LA`, `P`, `P` con transparencia, `RGB` y `RGBA`; GIF de 1 frame y animados, menores, iguales y mayores que el panel) lanza `ImageLoadError`.
+  - [x] No queda ningún `except:` sin tipo en `Animation.py`: un `KeyboardInterrupt` lanzado durante la carga sube tal cual, sin convertirse en `ImageLoadError` ni dejar línea ERROR.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-21`; `py -3 -m pytest raspberry-panel/tests`
 - **Riesgo y autorización:** cambia el comportamiento de un GIF roto (hoy muestra los frames ya leídos): aceptado por el usuario (PA-2 del análisis y decisión del 2026-11-22). El `except Exception` traductor es una excepción razonada a `python-basico` aceptada el 2026-11-22 (PQ-7). Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
-- **Notas:** hasta T-22, un archivo roto sigue tumbando el bucle (como hoy, ahora con mejor mensaje). La última condición hace visible un fallo de programación de la carga que esta captura escondería (AC-4).
-- **Ejecución:** —
+- **Notas:** hasta T-22, un archivo roto sigue tumbando el bucle (como hoy, ahora con mejor mensaje). La condición de las imágenes válidas hace visible un fallo de programación de la carga que esta captura escondería (AC-4). El `except:` sin tipo de `loadFile` es el defecto anotado en el cierre de F3 (Ctrl+C durante una carga deja ERROR y para el panel); T-37 depende de que esté quitado (DA-19, RG-25).
+- **Ejecución:** 2026-12-06 · Animation.py define ImageLoadError(Exception); loadFile cambia su except: sin tipo por except Exception as err: raise ImageLoadError('<ruta>: <Tipo>: <msg>') from err (PQ-7), asi KeyboardInterrupt sube tal cual sin linea ERROR; loadAnimatedGif deja de capturar errores, un GIF roto se descarta entero (DA-5). LedMatrixAnimation.py solo cambia __version__. tdd.py verde registrado (doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-21.json); pytest raspberry-panel/tests con el venv: 152 passed. Version 1.0.7 y fecha 2026-12-06 a mano en __version__, README y CHANGELOG; cabeceras de Animation.py y LedMatrixAnimation.py estampadas, 0 errores. Pruebas no tocadas. Sin commit por orden del usuario.
 
 ### T-22 · Omitir los archivos que no cargan
 
@@ -450,14 +489,14 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** el bucle registra la causa de un archivo que no carga y sigue con el siguiente, sin que el servicio caiga (DA-5, RN-5).
 - **Archivos:** modificar `raspberry-panel/panel/LedMatrixAnimation.py` (`MainClass.start`) · no tocar `Animation.py`
 - **Hecho cuando:**
-  - [ ] Solo la construcción de `Animation` va dentro de `try … except ImageLoadError`, que llama a `logger.exception` y pasa al siguiente archivo.
-  - [ ] Dado un `.png` corrupto y un `.gif` truncado entre dos archivos válidos, el log tiene una línea ERROR por cada uno, con la ruta, el tipo y el mensaje originales, y los dos válidos se reproducen.
-  - [ ] Un fallo de la tira (`startAnimation`) no se captura y llega a `main()`.
+  - [x] Solo la construcción de `Animation` va dentro de `try … except ImageLoadError`, que llama a `logger.exception` y pasa al siguiente archivo.
+  - [x] Dado un `.png` corrupto y un `.gif` truncado entre dos archivos válidos, el log tiene una línea ERROR por cada uno, con la ruta, el tipo y el mensaje originales, y los dos válidos se reproducen.
+  - [x] Un fallo de la tira (`startAnimation`) no se captura y llega a `main()`.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-22`; `py -3 -m pytest raspberry-panel/tests`
 - **Riesgo y autorización:** ninguno de borrado. Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
 - **Notas:** «se reproduce» = se carga sin error, con al menos 1 frame, y se entrega a `startAnimation` o `startAnimationTest`, haya hardware o no (RN-5). Un archivo roto deja una traza en cada vuelta (RG-8).
-- **Ejecución:** —
+- **Ejecución:** 2026-12-06 · MainClass.start envuelve solo la construccion de Animation en try/except ImageLoadError (import from Animation import Animation, ImageLoadError), con logger.exception de la ruta y continue: el archivo que no carga se omite con su causa (ruta, tipo y mensaje originales) y el bucle sigue (DA-5, RN-5); un fallo de la tira o de programacion no se captura. Animation.py sin tocar. tdd.py verde registrado (doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-22.json); pytest raspberry-panel/tests con el venv: 164 passed. Version 1.0.8 y fecha 2026-12-06 a mano en __version__, README y CHANGELOG; cabecera de LedMatrixAnimation.py (1.0.6) estampada, 0 errores. Pruebas no tocadas. Sin commit por orden del usuario.
 
 ### T-23 · Esperar cuando una vuelta no reproduce ningún archivo
 
@@ -465,14 +504,15 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** si una vuelta completa no reproduce ningún archivo, se registra 1 ERROR y se espera 10 s antes de repetir, en lugar de girar al 100 % de CPU (RN-5).
 - **Archivos:** modificar `raspberry-panel/panel/LedMatrixAnimation.py` (constante con nombre para los 10 s y `time.sleep` a través del módulo `time`) · no tocar otros módulos
 - **Hecho cuando:**
-  - [ ] Con un directorio vacío, inexistente o con todos los archivos rotos, cada vuelta deja 1 ERROR que nombra el directorio y si existe, y llama a `time.sleep` con 10 s.
-  - [ ] Tras la espera se repite la misma lista de archivos, sin volver a buscar en el directorio.
-  - [ ] Una vuelta que reproduce al menos un archivo no espera.
+  - [x] Con un directorio vacío, inexistente o con todos los archivos rotos, cada vuelta deja 1 ERROR que nombra el directorio y si existe, y llama a `time.sleep` con 10 s.
+  - [x] Tras la espera se repite la misma lista de archivos, sin volver a buscar en el directorio.
+  - [x] Una vuelta que reproduce al menos un archivo no espera.
+  - [x] Un archivo cuyas repeticiones aplicables (`repeticiones` o `repeticiones_gif`) son 0 o menos no cuenta como reproducido: con archivos válidos y ambas a 0, y también a -1, o solo con PNG, `repeticiones` = 0 y `repeticiones_gif` = 3, cada vuelta deja 1 ERROR, que incluye los dos valores, y llama a `time.sleep` con 10 s; con `repeticiones` = 0, `repeticiones_gif` = 3, PNG válidos y además un GIF animado válido, no espera.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-23`; `py -3 -m pytest raspberry-panel/tests`
 - **Riesgo y autorización:** ninguno de borrado. Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
-- **Notas:** los 10 s igualan `RestartSec` de systemd. El Probador dobla `time.sleep` por el módulo `time` (contrato de DA-13).
-- **Ejecución:** —
+- **Notas:** los 10 s igualan `RestartSec` de systemd. El Probador dobla `time.sleep` por el módulo `time` (contrato de DA-13). Corrige DEF-2 (PF-17, diferido a F4 por el usuario); para darlo por cerrado, el Probador ajusta además el esperado de PF-17 en el plan, porque esperar 10 s no termina ni pinta en 30 s: con las repeticiones a 0 o menos, `range()` no entrega el archivo a `startAnimation` ni a `startAnimationTest`; no se pide validar la configuración ni cambiar sus valores.
+- **Ejecución:** 2026-12-06 · MainClass.start lleva un indicador reproducida por vuelta (True si un archivo cargado tiene repeticiones aplicables > 0); recorre self.ficheros una vez por vuelta sin copiarla ni reasignarla y sin volver a buscar. Si la vuelta no reproduce nada: 1 logger.error sin exc_info con config.directorio (leido solo ahi), exists/does not exist (os.path.isdir) y, si repeticiones o repeticiones_gif <= 0, ambos valores; despues time.sleep(EMPTY_ROUND_WAIT_SECONDS) con import time y la constante 10 a nivel de modulo. tdd.py verde registrado (doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-23.json); pytest raspberry-panel/tests con el venv: 174 passed. Version 1.0.9 y fecha 2026-12-06 a mano en __version__, README y CHANGELOG; cabecera de LedMatrixAnimation.py estampada, 0 errores. Pruebas no tocadas. Sin commit por orden del usuario.
 
 ### T-24 · Admitir cualquier número de paneles
 
@@ -480,44 +520,47 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** `testPanels` y el contador de LEDs encendidos funcionan con cualquier número de paneles, sin `IndexError` (DA-9, RN-6).
 - **Archivos:** modificar `raspberry-panel/panel/AnimationServer.py` · no tocar `Panel.py`
 - **Hecho cuando:**
-  - [ ] Con 3 paneles horizontales × 2 verticales (6 paneles), `testPanels` y `startAnimation` no lanzan `IndexError`.
-  - [ ] Cada panel se enciende 2 s con el color `colores[n % 4]` (rojo, verde, azul, amarillo, y vuelta a empezar) y su nombre con el mismo índice.
-  - [ ] El log da los LEDs encendidos de los 6 paneles, y el contador tiene un elemento por panel (`paneles_horizontal × paneles_vertical`).
-  - [ ] Con 2 paneles, el panel 0 es rojo y el 1 verde, como hoy.
+  - [x] Con 3 paneles horizontales × 2 verticales (6 paneles), `testPanels` y `startAnimation` no lanzan `IndexError`.
+  - [x] Cada panel se enciende 2 s con el color `colores[n % 4]` (rojo, verde, azul, amarillo, y vuelta a empezar) y su nombre con el mismo índice.
+  - [x] El log da los LEDs encendidos de los 6 paneles, y el contador tiene un elemento por panel (`paneles_horizontal × paneles_vertical`).
+  - [x] Con 2 paneles, el panel 0 es rojo y el 1 verde, como hoy.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-24`; `py -3 -m pytest raspberry-panel/tests`
 - **Riesgo y autorización:** ninguno de borrado. Con 2 paneles, la línea «Frame 0 - LEDs encendidos por panel» lista P0 y P1 en vez de P0 a P3 (cambio de log aceptado, DA-9). Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
 - **Notas:** SP-3: con más de 4 paneles los colores se repiten cíclicamente. La prueba de 6 paneles es solo automática: la Pi tiene 2 paneles.
-- **Ejecución:** —
+- **Ejecución:** 2026-12-06 · AnimationServer.testPanels usa colores[panel_num % len(colores)] y el nombre con el mismo indice (ciclico, SP-3); startAnimation crea leds_por_panel con un elemento por panel (paneles_horizontal x paneles_vertical) y la linea Frame 0 lista P0..Pn-1 con join (con 2 paneles, P0 y P1: cambio de log aceptado, DA-9). Panel.py sin tocar. tdd.py verde registrado (doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-24.json); pytest raspberry-panel/tests con el venv: 179 passed. Version 1.0.10 y fecha 2026-12-06 a mano en __version__, README y CHANGELOG; cabeceras de AnimationServer.py y LedMatrixAnimation.py estampadas, 0 errores. Pruebas no tocadas. Sin commit por orden del usuario.
 
 ### T-25 · Leer la configuración de la carpeta del código
 
 - **Requisitos:** RF-12, RF-18
 - **Objetivo:** el panel lee `configuracion.json` de su propia carpeta, en la Pi y en PC (DA-10), y el modo simulación con `DEBUG` = 0 completa 2 vueltas.
-- **Archivos:** modificar `raspberry-panel/panel/Config.py` · no tocar `configuracion.json` ni sus valores (`directorio` sigue siendo `/home/pi/ficheros`)
+- **Archivos:** modificar `raspberry-panel/panel/Config.py` y `LedMatrixAnimation.py` (solo la ruta que pasa a `Config` y la versión) · versión 1.1.0 (`__version__`, `__date__`, README y CHANGELOG) · no tocar `configuracion.json` ni sus valores (`directorio` sigue siendo `/home/pi/ficheros`)
 - **Hecho cuando:**
-  - [ ] `Config` abre `os.path.join(os.path.dirname(os.path.abspath(__file__)), jsonfile)`; una ruta absoluta en `jsonfile` se usa tal cual; firma y claves no cambian.
-  - [ ] Si falta el archivo, `FileNotFoundError` nombra la ruta buscada.
-  - [ ] En Windows, sin librerías de hardware y con un `configuracion.json` local cuyo `directorio` existe, con `DEBUG` = 0 el programa completa 2 vueltas (cada archivo aparece 2 veces con «preparamos imagen» en el log), no escribe en ningún LED y no lanza excepción.
+  - [x] `Config` abre `os.path.join(os.path.dirname(os.path.abspath(__file__)), jsonfile)`; una ruta absoluta en `jsonfile` se usa tal cual; firma y claves no cambian.
+  - [x] Si falta el archivo, `FileNotFoundError` nombra la ruta buscada.
+  - [x] `Config.config_path()` devuelve la variable de entorno `PANEL_CONFIG` o, sin ella, `configuracion.json`; `main()` crea `Config(config_path())` (DA-17).
+  - [x] En Windows, sin librerías de hardware y con un `configuracion.json` local cuyo `directorio` existe, con `DEBUG` = 0 el programa completa 2 vueltas (cada archivo aparece 2 veces con «preparamos imagen» en el log), no escribe en ningún LED y no lanza excepción.
 - **Pruebas:** tdd
 - **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-25`; `py -3 -m pytest raspberry-panel/tests`
-- **Riesgo y autorización:** cambia de dónde se lee la configuración; en `/home/pi/panel` es el mismo archivo que hoy. Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
+- **Riesgo y autorización:** cambia de dónde se lee la configuración; en la Pi pasará a `/home/pi/panel-datos` por `PANEL_CONFIG` (PQ-8, aceptado). Si una prueba de T-15 o T-16 falla, se para y se pregunta. Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
 - **Notas:** en PC se trabaja sobre una copia de `raspberry-panel/panel/` fuera del repositorio con su propio `configuracion.json`; la prueba lo hace en `tmp_path`. La ventana de `DEBUG` = 1 se comprueba a mano en UAT-18. RS-3: no cambian las rutas `/home/pi/...`.
-- **Ejecución:** —
+- **Ejecución:** 2026-12-06 · programador-python · Config.py: ruta relativa en la carpeta del código (os.path.join con dirname(abspath(__file__)); absoluta tal cual; open(ruta,'r') sin encoding), config_path() de módulo (PANEL_CONFIG vacía = no definida) y Config.config_path staticmethod; LedMatrixAnimation.py: from Config import Config, config_path y Config(config_path()). Versión 1.1.0 (DT-19) en __version__, README y CHANGELOG. tdd.py verde registrado; pytest raspberry-panel/tests: 195 passed (T-15 y T-16 incluidas). check_documentacion_codigo Config.py sin errores; LedMatrixAnimation.py conserva 2 errores previos (docstring de módulo y de MainClass), fuera del alcance de la ficha.
 
-### T-26 · Cambiar el usuario de panel.service a pi
+### T-26 · Definir las unidades systemd del panel como root
 
-- **Requisitos:** RF-12
-- **Objetivo:** `panel.service` arranca el panel con el usuario `pi`, el que lo ejecuta en la Pi (Z-8).
-- **Archivos:** modificar `raspberry-panel/panel/panel.service` (solo `User=owner` a `User=pi`) · no tocar el resto del archivo
+- **Requisitos:** RF-12, RF-15, RF-22, SEG-12
+- **Objetivo:** el repositorio define el panel como servicio de `root` y la web como servicio de `panelweb`, los dos con la misma ruta de configuración (DA-16).
+- **Archivos:** modificar `raspberry-panel/panel/panel.service` · crear `raspberry-panel/panel/panel-web.service` · no crear ninguna unidad de apagado
 - **Hecho cuando:**
-  - [ ] `panel.service` dice `User=pi`.
-  - [ ] `ExecStartPre` de 4 s, `Restart=always` y `RestartSec=10` no han cambiado (RNF-5).
-- **Pruebas:** no aplica: archivo de configuración sin lógica
-- **Verificación:** manual · `git diff --ignore-cr-at-eol -- raspberry-panel/panel/panel.service` muestra solo ese cambio; el usuario comprueba en la Pi `systemctl show panel -p User` (UAT-17)
-- **Riesgo y autorización:** cambia el usuario del servicio: antes de instalarlo en la Pi se comprueba que hoy corre con `pi` (si no, se para y se pregunta); lo hace el usuario (RS-5).
-- **Notas:** confirmado por el usuario el 2026-11-22 (P-2, PA-7). Requisito previo (PA-2, DT-16): antes de empezar, el usuario pasa la salida de `systemctl show panel -p User`, que se anota en el apartado 7 de la nota F0-bis; si no da `pi`, la tarea queda `bloqueada` y se pregunta.
-- **Ejecución:** —
+  - [x] `panel.service` dice `User=root` y `Environment=PANEL_CONFIG=/home/pi/panel-datos/configuracion.json`.
+  - [x] En `panel.service` no cambia nada más (`Type=idle`, `ExecStartPre` de 4 s, `Restart=always`, `RestartSec=10`, `ExecStart`, `WorkingDirectory`).
+  - [x] `panel-web.service` define `User=panelweb`, `Group=panelweb`, el mismo `Environment`, `ExecStart=/home/pi/venv/bin/python3 /home/pi/panel/WebServer.py` y `UMask=0002`.
+  - [x] `panel-web.service` define además `Restart=always`, `RestartSec=10`, `After=network.target` y `WantedBy=multi-user.target`, sin `NoNewPrivileges`.
+- **Pruebas:** no aplica: archivos de configuración sin lógica
+- **Verificación:** manual · `git diff --ignore-cr-at-eol -- raspberry-panel/panel/panel.service` y lectura de `panel-web.service` contra los criterios; en la Pi, UAT-20 y `systemctl show panel -p User` = `root` (UAT-17)
+- **Riesgo y autorización:** el panel pasa a ejecutarse como `root`, decidido por el usuario (PA-9 del análisis) porque la tira lo exige. Instalar en la Pi lo hace el usuario.
+- **Notas:** sustituye a la versión anterior (`User=pi`). `WebServer.py` lo crea T-38. La configuración instalada vive en `panel-datos` (PQ-8).
+- **Ejecución:** 2026-12-06 · programador-python · panel.service: User=owner pasa a User=root y se añade Environment=PANEL_CONFIG=/home/pi/panel-datos/configuracion.json; sin otros cambios de directivas (solo comentarios de cabecera en líneas propias). Nuevo panel-web.service: Type=simple, User/Group=panelweb, UMask=0002, mismo Environment, WorkingDirectory=/home/pi/panel, ExecStart del venv con WebServer.py, Restart=always, RestartSec=10, After=network.target, WantedBy=multi-user.target, sin NoNewPrivileges y sin StandardOutput/StandardError (salida al journal). Sin unidad de apagado. CHANGELOG 1.1.0 ampliado; sin cambio de versión (la ficha no lo pide). Cuestionador (cuestionar, 1 ronda): se sostiene con condiciones; obj. 1 aplicada en panel-web y abierta para el usuario en panel.service (StandardOutput/StandardError=inherit mandan la salida a /dev/null, contradice CU-6, UAT-19 y T-30); obj. 2 aplicada; obj. 3 dato para T-42: tiempo límite de reinicio de 30 s o más. Verificación: git diff --ignore-cr-at-eol revisado contra los criterios; en la Pi queda UAT-20 y UAT-17 (usuario).
 
 ### T-27 · Crear el servicio de apagado
 
@@ -539,44 +582,44 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Objetivo:** `raspberry-panel/panel/requirements.txt` declara lo que el panel necesita en la Pi (DA-12).
 - **Archivos:** crear `raspberry-panel/panel/requirements.txt` · no tocar `requirements-dev.txt`
 - **Hecho cuando:**
-  - [ ] El archivo contiene `Pillow>=9.1`, `adafruit-circuitpython-neopixel`, `adafruit-blinka` y `rpi_ws281x`, sin versiones fijas salvo Pillow.
-  - [ ] Un comentario de cabecera dice «Python 3.11 o superior».
+  - [x] El archivo contiene `Pillow>=9.1`, `adafruit-circuitpython-neopixel`, `adafruit-blinka` y `rpi_ws281x`, sin versiones fijas salvo Pillow.
+  - [x] Un comentario de cabecera dice «Python 3.11 o superior».
 - **Pruebas:** no aplica: declaración de dependencias
 - **Verificación:** manual · lectura del archivo; el usuario instala en un venv nuevo de la Pi y el panel arranca (UAT-14)
 - **Riesgo y autorización:** instalar en la Pi lo hace el usuario (red). Las versiones de las librerías de la Pi se comprueban al desplegar (SP-4, RI-8).
 - **Notas:** `rpi_ws281x` no se instala en Windows: por eso no figura en `requirements-dev.txt`.
-- **Ejecución:** —
+- **Ejecución:** 2026-12-06 · Crea raspberry-panel/panel/requirements.txt con Pillow>=9.1, adafruit-circuitpython-neopixel, adafruit-blinka y rpi_ws281x (sin versiones fijas salvo Pillow) y cabecera con «Python 3.11 o superior». Verificación: lectura del archivo (hecha). Pendiente del usuario: instalar en un venv nuevo de la Pi y comprobar que el panel arranca (UAT-14). requirements-dev.txt sin tocar (su comentario «aún no existe» queda desfasado; no se cambia por la ficha). Sin commit ni versión.
 
-### T-29 · Fijar los finales de línea LF de los servicios
+### T-29 · Fijar los finales de línea LF del despliegue
 
-- **Requisitos:** RF-12, RF-15
-- **Objetivo:** `apagado.sh`, `panel.service` y `apagado.service` salen siempre con finales LF, también al copiarlos desde Windows (DA-15).
-- **Archivos:** crear `.gitattributes` en la raíz con `*.sh text eol=lf` y `*.service text eol=lf` · renormalizar con `git add --renormalize` los tres archivos de `raspberry-panel/panel/` · no tocar su contenido
+- **Requisitos:** RF-12, RF-15, RF-20
+- **Objetivo:** `install.sh`, `panel.service` y `panel-web.service` salen siempre con finales LF, también al copiarlos desde Windows (DA-15).
+- **Archivos:** crear `.gitattributes` en la raíz con `*.sh text eol=lf` y `*.service text eol=lf` · renormalizar con `git add --renormalize` `raspberry-panel/install.sh`, `panel/panel.service` y `panel/panel-web.service` · no tocar su contenido
 - **Hecho cuando:**
-  - [ ] `.gitattributes` contiene esas dos líneas.
-  - [ ] `git ls-files --eol` da `i/lf` en los tres archivos.
-  - [ ] `git diff --ignore-cr-at-eol` no muestra cambios de contenido en esos archivos.
+  - [x] `.gitattributes` contiene esas dos líneas.
+  - [x] `git ls-files --eol` da `i/lf` y `attr/text eol=lf` en los tres archivos, y la copia de trabajo queda en `w/lf`.
+  - [x] `git diff --ignore-cr-at-eol` no muestra cambios de contenido en esos archivos.
 - **Pruebas:** no aplica: configuración de git sin comportamiento
-- **Verificación:** manual · `git ls-files --eol -- raspberry-panel/panel/apagado.sh raspberry-panel/panel/panel.service raspberry-panel/panel/apagado.service`; `git diff --ignore-cr-at-eol --stat`
-- **Riesgo y autorización:** `git add --renormalize` cambia los bytes de `apagado.sh` y `panel.service`: el diff parece un cambio de contenido y no lo es (RG-16). Órdenes: `git add`, `git ls-files`. Si T-01 dio `i/lf` en `apagado.sh` y `panel.service`, solo se renormaliza lo que haga falta.
-- **Notas:** va en los arreglos y no en la reorganización porque RF-4 solo admite renombrados en esas fases (PQ-6). Un archivo nuevo en la raíz: `.gitattributes`.
-- **Ejecución:** —
+- **Verificación:** manual · `git ls-files --eol -- raspberry-panel/install.sh raspberry-panel/panel/panel.service raspberry-panel/panel/panel-web.service`; `git diff --ignore-cr-at-eol --stat`
+- **Riesgo y autorización:** `git add --renormalize` puede cambiar bytes: el diff parece un cambio de contenido y no lo es (RG-16). Órdenes: `git add`, `git ls-files`.
+- **Notas:** `apagado.sh` ya no existe (T-36). Si la copia de trabajo sigue en `w/crlf` tras renormalizar, se vuelve a sacar el archivo del índice a disco, previa autorización.
+- **Ejecución:** 2026-12-08 · programador-python · criterios 1, 2 y 3 cerrados por orden del Orquestador (sin commits). git add --renormalize y git add de los tres al índice (install.sh y panel-web.service estaban sin rastrear); sin tocar su contenido. Además .gitattributes (criterio 1) también estaba sin rastrear: se añade al índice (i/lf w/lf) para que el atributo aplique en un clon. git ls-files --eol de los tres: i/lf w/lf attr/text eol=lf. git diff --ignore-cr-at-eol --stat: sin salida (los tres iguales al índice, sin cambios de contenido). git diff --cached --ignore-cr-at-eol: install.sh +263 y panel-web.service +25 (altas nuevas) y panel.service 7+/1- (User=owner pasa a root, Environment=PANEL_CONFIG y comentarios de cabecera, de T-26), no de finales de línea. Copias de trabajo con 0 CR (todo LF). En esta máquina core.autocrlf está activo (aviso de git al añadir .gitattributes); lo neutraliza el eol=lf de los .sh/.service. Sin commit ni push.
 
 ### T-30 · Escribir el README de despliegue de raspberry-panel
 
-- **Requisitos:** RF-12, RF-14, RF-15
-- **Objetivo:** el README de `raspberry-panel/` permite reinstalar el panel y su apagado en una Pi limpia solo con el repositorio.
+- **Requisitos:** RF-12, RF-14, RF-15, RF-20, SEG-12
+- **Objetivo:** el README de `raspberry-panel/` permite instalar, actualizar y usar el panel en una Pi solo con el repositorio.
 - **Archivos:** modificar `raspberry-panel/README.md` (creado en T-14, conserva su línea de versión) · no tocar el código
 - **Hecho cuando:**
-  - [ ] Describe copiar `raspberry-panel/panel/` a `/home/pi/panel` y los PNG y GIF del primer nivel de `ficheros/` a `/home/pi/ficheros`, crear el venv con `requirements.txt`, e instalar las dos unidades (con `daemon-reload` y `enable`).
-  - [ ] Pide comprobar antes `/home/pi/venv/bin/python3 --version` (3.11 o superior; si no, se para y se pregunta), buscar un servicio de apagado ya existente con `systemctl list-unit-files`, y comprobar que `apagado.sh` y las dos unidades llegan con finales LF.
-  - [ ] Explica el permiso de `shutdown`: comprobar `sudo -l` como `pi`; si ya tiene `NOPASSWD: ALL` no se toca sudoers; si no, una línea con `visudo` limitada a `shutdown`, y dice que `apagado.service` está reconstruido, no copiado de la Pi.
-  - [ ] Explica consultar el log con `journalctl -u panel` y `animation_panel.log`, trabajar en PC sobre una copia de `panel/` fuera del repositorio con su propio `configuracion.json`, y instalar `requirements-dev.txt` y lanzar `py -3 -m pytest raspberry-panel/tests`.
+  - [ ] Describe copiar o clonar el repositorio y ejecutar `bash install.sh` como `pi`, comprobar antes Python 3.11 o superior, qué conserva una actualización (RN-17) y que hay que volver a entrar por SSH para editar lo que escriba la web.
+  - [ ] Dice con qué permiso apaga cada proceso (el panel, como root; la web, con la regla de sudo de `panelweb`), qué carpetas y dueños deja el instalador (DA-17) y que no hay servicio de apagado.
+  - [ ] Explica `horas_apagado`, que reiniciar con el plazo vencido apaga la Pi, la página en `http://<IP>:8080` sin contraseña y que no se abre el puerto en el router.
+  - [ ] Explica consultar `journalctl -u panel`, `animation_panel.log` y `web.log`, trabajar en PC sobre una copia de `panel/` fuera del repositorio con su `configuracion.json`, y lanzar las pruebas con `requirements-dev.txt`.
   - [ ] Recomienda guardar `pip freeze` del venv de la Pi como registro, sin fijar nada.
 - **Pruebas:** no aplica: documentación
-- **Verificación:** manual · lectura contra los cinco apartados; las rutas que cita existen
+- **Verificación:** manual · lectura contra los cinco apartados; las rutas que cita existen (UAT-15)
 - **Riesgo y autorización:** ninguno
-- **Notas:** la línea exacta de sudoers y la ruta de `shutdown` (`/sbin` o `/usr/sbin`) las valida el usuario en la Pi (RG-5). Con `autorizar_todo` no se cambia nada de sudoers desde el repositorio.
+- **Notas:** avisar de que `pi` no debe conservar la contraseña por defecto con SSH activado (bitácora 2026-12-05).
 - **Ejecución:** —
 
 ### T-31 · Escribir el README de la raíz
@@ -622,7 +665,7 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Pruebas:** no aplica: documentación
 - **Verificación:** manual · se abren las rutas y se compara cada Z-n con su tarea
 - **Riesgo y autorización:** ninguno
-- **Notas:** la ruta de salida del log de `Panel`, `LOGGING_CONFIG` y los demás cambios de comportamiento (transparencia, GIF reducido, GIF roto descartado) se describen como el nuevo estado.
+- **Notas:** la ruta de salida del log de `Panel`, `LOGGING_CONFIG` y los demás cambios de comportamiento (transparencia, GIF reducido, GIF roto descartado) se describen como el nuevo estado. También la ampliación: `Shutdown.py`, la parada limpia, la web, `install.sh` y la retirada de `apagado.sh`; y las referencias de línea pendientes del cierre de F3.
 - **Ejecución:** —
 
 ### T-34 · Ajustar el README del ESP32 a su carpeta
@@ -639,6 +682,204 @@ Se reorganiza el repositorio (opción A ya autorizada, sobre la línea base `f25
 - **Riesgo y autorización:** ninguno
 - **Notas:** al abrir la raíz, PlatformIO IDE deja de ver el proyecto: abrir `esp32/` o usar `pio run -d esp32`; el README lo dice. El firmware no se versiona en esta tanda. Su commit va con la documentación de T-31 a T-33 o sigue C2 (DT-13), y no sube la versión del panel.
 - **Ejecución:** —
+
+### T-35 · Apagar la Pi al vencer el plazo configurado
+
+- **Requisitos:** RF-21
+- **Objetivo:** el panel programa al arrancar el apagado de la Pi, contado desde su encendido, y la apaga al vencer (DA-18).
+- **Archivos:** crear `raspberry-panel/panel/Shutdown.py` · modificar `LedMatrixAnimation.py`, `Config.py` y `configuracion.json` (añadir `"horas_apagado": 5`) · versión (`LedMatrixAnimation.py`, README y CHANGELOG)
+- **Hecho cuando:**
+  - [x] `deadline_hours` da el valor de 0,25 a 24; 0 o ausente da 5; fuera de rango, negativo, `NaN`, infinito, booleano o texto da 5 y una línea WARNING (RN-15, DE-9).
+  - [x] `schedule` deja siempre una línea INFO con el plazo y, si lo puede leer, el tiempo que falta; en simulación o con `DEBUG` = 1 añade WARNING «apagado desactivado» y no ordena nada.
+  - [x] Activo: con el plazo vencido (o en el límite exacto) ordena el apagado en el acto; si no, usa un `threading.Timer` demonio con lo que falta desde el encendido; si no puede leer el tiempo en marcha, ERROR y no programa.
+  - [x] Al vencer: INFO con el tiempo en marcha en segundos y `SHUTDOWN_COMMAND` = `["/usr/sbin/shutdown", "-h", "now"]` sin `sudo`; si falla, ERROR con la causa, sin reintento y el panel sigue.
+  - [x] `main()` llama a `schedule` justo después de leer la configuración y antes de crear `MainClass`: con la tira que falla al crearse y el plazo vencido, la orden se pide igualmente.
+- **Pruebas:** tdd
+- **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-35`; `py -3 -m pytest raspberry-panel/tests` (UAT-22; UAT-21 en la Pi)
+- **Riesgo y autorización:** cambia el comportamiento: la Pi se apaga sola. Las pruebas sustituyen `uptime_seconds`, `subprocess.run` y `threading.Timer`: nunca ejecutan `shutdown`. Toca `main()`: el `try` de DA-4 no cambia; si falla una prueba de T-15 o T-16, se para y se pregunta.
+- **Notas:** nombres de contrato: `SHUTDOWN_COMMAND`, `uptime_seconds()` (primer campo de `/proc/uptime`), `deadline_hours(valor)`, `schedule(horas, activo)`; `activo` = `AnimationServer.HARDWARE_AVAILABLE` y `DEBUG` == 0.
+- **Ejecución:** 2026-12-06 · programador-python · Shutdown.py nuevo (SHUTDOWN_COMMAND, uptime_seconds, deadline_hours, schedule; Timer demonio; fallos de la orden y de /proc/uptime con ERROR sin propagar); Config.horas_apagado (None si falta); configuracion.json con horas_apagado 5; main() llama a Shutdown.schedule tras Config y antes de MainClass dentro del try de DA-4, activo = AnimationServer.HARDWARE_AVAILABLE y DEBUG 0. Versión 1.2.0 (LedMatrixAnimation, README, CHANGELOG). tdd.py verde registrado; pytest raspberry-panel/tests: 318 passed (T-15, T-16 y T-25 incluidas). check_cabecera: 0 errores. check_documentacion_codigo: 0 errores en Shutdown.py y Config.py; quedan 9 errores previos ajenos (Animation, AnimationServer, Panel, docstring de módulo y MainClass de LedMatrixAnimation). UAT-21 en la Pi pendiente.
+
+### T-36 · Eliminar el script apagado.sh sustituido
+
+- **Requisitos:** RF-15
+- **Objetivo:** el repositorio deja de tener un segundo mecanismo de apagado.
+- **Archivos:** eliminar `raspberry-panel/panel/apagado.sh` · no tocar el resto
+- **Hecho cuando:**
+  - [x] `git ls-files raspberry-panel/panel/apagado.sh` no devuelve nada y el archivo no está en disco.
+  - [x] `git ls-files` no lista ninguna unidad de apagado.
+  - [x] Ningún archivo de `raspberry-panel/panel/` cita `apagado.sh`.
+- **Pruebas:** no aplica: eliminación de un script ya sustituido por T-35
+- **Verificación:** manual · `git ls-files raspberry-panel` y `Grep` de `apagado.sh` en `raspberry-panel/panel/`
+- **Riesgo y autorización:** borrado autorizado por el usuario (PA-11 del análisis y encargo del 2026-12-05). Órdenes: `git rm`, `git commit` (el arnés las pregunta).
+- **Notas:** va después de T-35 para no dejar la Pi sin apagado. Los casos del plan de pruebas que exigen `apagado.sh` (PF-31 y el de F1 que lo lista como rastreado) los ajusta el Probador funcional antes de la regresión.
+- **Ejecución:** 2026-12-06 · programador-python · git rm raspberry-panel/panel/apagado.sh (borrado preparado en el índice, sin commit). Shutdown.py 1.0.1: el docstring ya no cita apagado.sh (criterio 3). Verificado: git ls-files raspberry-panel/panel sin apagado.sh ni archivo en disco; git ls-files sin unidades de apagado; Grep de apagado.sh en raspberry-panel/ sin resultados. Quedan citas en doc/ y pruebas/funcionales/ (plan PF-31, run.py, análisis, arquitectura, diseño, manual, informes) para el Probador y el Documentador. Sin pruebas (no aplica).
+
+### T-37 · Dejar la tira apagada al recibir SIGTERM
+
+- **Requisitos:** RF-21
+- **Objetivo:** al parar, reiniciar o apagar, el panel pone los LED a 0 y termina con código 0 sin ERROR (DA-19, RN-21).
+- **Archivos:** modificar `raspberry-panel/panel/LedMatrixAnimation.py` (y `AnimationServer.py` solo si hace falta una función para apagar la tira) · no tocar las capturas de `KeyboardInterrupt` y `SystemExit`
+- **Hecho cuando:**
+  - [x] Existe `PanelStop`, que deriva de `BaseException`, y un manejador de SIGTERM que la lanza, instalado tras crear `MainClass`.
+  - [x] Al llamar al manejador durante `startAnimation` o `testPanels` con tira simulada, todos los LED quedan a 0, se envía (`show`) y `main()` termina sin excepción.
+  - [x] El log tiene una línea INFO de la parada y ninguna ERROR; en simulación solo la línea.
+  - [x] Un `PanelStop` lanzado durante la carga de una imagen no se convierte en `ImageLoadError`.
+- **Pruebas:** tdd
+- **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-37`; `py -3 -m pytest raspberry-panel/tests` (UAT-22; UAT-28 en la Pi)
+- **Riesgo y autorización:** cambia cómo termina el proceso. Órdenes: `py -3 -m pytest`, `py -3 tools/tdd.py`.
+- **Notas:** depende de T-21 (RG-25). Las pruebas llaman al manejador directamente; en Windows no se envía la señal.
+- **Ejecución:** 2026-12-06 · programador-python · LedMatrixAnimation.py 1.0.9: PanelStop(BaseException); _handle_sigterm pasa SIGTERM a SIG_IGN (P-2) y lanza PanelStop; main() lo instala con signal.signal tras crear MainClass y usa un try interior que recoge PanelStop, deja 1 INFO y apaga la tira (fill 0 + show; nada en simulación); un fallo al apagar llega al except de DA-4 (P-1). AnimationServer.py y Animation.py sin cambios (la carga ya solo captura Exception tras T-21). Producto 1.3.0 (README, CHANGELOG, __version__). Verde: tools/tdd.py verde T-37 registrado; pytest raspberry-panel/tests 332 passed. check_documentacion_codigo: 2 errores previos (docstring del módulo y de MainClass), no tocados por alcance. UAT-28 en la Pi pendiente.
+
+### T-38 · Servir la web local con su borde de seguridad
+
+- **Requisitos:** RF-22, SEG-1, SEG-2, SEG-3, SEG-4, SEG-5, SEG-7, SEG-8, SEG-10, SEG-11
+- **Objetivo:** `python3 WebServer.py` escucha en el puerto 8080 (IPv4) y filtra toda petición antes de enrutarla (DA-20).
+- **Archivos:** crear `raspberry-panel/panel/WebServer.py` · no tocar los módulos del panel
+- **Hecho cuando:**
+  - [x] Una IP fuera de loopback y de las redes privadas o de enlace local, o un `Host` que no sea la IP local, el nombre o `<nombre>.local`, recibe 403; un cliente local entra sin identificarse.
+  - [x] Un método distinto de GET sin `X-CSRF-Token` correcto o con otro `Origin` recibe 403 sin efecto.
+  - [x] Sin `Content-Length` da 411, más de 6 MB da 413 sin leer el cuerpo y una ruta desconocida o con `../` da 404; `/`, `/app.js` y `/estilo.css` salen de un diccionario fijo de `web/`, y uno que falte en disco da 404.
+  - [x] Toda respuesta, también las 400, 414 y 501 de `http.server`, lleva la CSP, `nosniff` y `no-store`; un error interno da 500 genérico sin traza ni rutas.
+  - [x] `web.log` (en la carpeta de `config_path()`) recibe cada rechazo y cada traza, con valores externos en `%r`, y su formato, nivel y rotación coinciden con `LOGGING_CONFIG`; nada va a `animation_panel.log`; sin `PANEL_CONFIG`, `web.log` va junto a `WebServer.py` sea cual sea la carpeta de trabajo, y la web arranca aunque la configuración no se pueda leer.
+- **Pruebas:** tdd
+- **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-38`; `py -3 -m pytest raspberry-panel/tests` (UAT-23)
+- **Riesgo y autorización:** abre un puerto sin contraseña, aceptado por el usuario (SEG-3, PQ-10). Las pruebas solo escuchan en loopback.
+- **Notas:** `ThreadingHTTPServer`, `daemon_threads`, tiempo límite por conexión, testigo `secrets.token_urlsafe(32)` con `hmac.compare_digest`; el orden de las comprobaciones es el de DA-20. Sin dependencias nuevas. Supera el límite de líneas: el borde no se verifica por trozos. Los archivos de `web/` los crea T-44; las pruebas de estáticos usan una copia de `panel/` en `tmp_path`.
+- **Ejecución:** 2026-12-06 · creado raspberry-panel/panel/WebServer.py (stdlib); versión 1.4.0 en LedMatrixAnimation.py, README y CHANGELOG · verde de tdd.py registrado (155 de T-38; 487 en raspberry-panel/tests) · check_documentacion_codigo y check_cabecera sin errores · Contrato con las pruebas (no se pudo poner en «Notas»: el programador solo escribe este campo): WEB_HOST='0.0.0.0', WEB_PORT=8080, make_server(direccion=(WEB_HOST, WEB_PORT)) devuelve el ThreadingHTTPServer sin arrancar con atributo csrf_token, build_logging_config(), setup_logging(), web_log_path(), main() llama a make_server en posición; IP desde client_address[0]; hmac.compare_digest por módulo; estáticos de web/ junto a WebServer.py · Criterios por defecto (revisión de pruebas): DELETE sin Content-Length con cuerpo vacío; Transfer-Encoding da 411; Host localhost da 403; Host con o sin :8080; HEAD/PATCH/TRACE/OPTIONS dan 501 de http.server; Content-Type fijos con charset=utf-8; ruta comparada cruda, sin la consulta ni decodificar · Decisiones libres: 10 s por conexión, cola de 64, cierre diferido de 1 s y 256 KiB, protocolo HTTP/1.0 (una petición por conexión), default_request_version HTTP/1.0 · Sin web/ en el repositorio: lo crea T-44
+
+### T-39 · Gestionar las imágenes guardadas desde la API
+
+- **Requisitos:** RF-24, SEG-1, SEG-4, SEG-8
+- **Objetivo:** la API lista, entrega y borra las imágenes de `directorio` y nada fuera de ellas (DA-22).
+- **Archivos:** crear `raspberry-panel/panel/WebActions.py` · modificar `WebServer.py`
+- **Hecho cuando:**
+  - [x] `GET /api/imagenes` da `{nombre, bytes}` de cada `.png` y `.gif`, sin los que empiezan por punto.
+  - [x] `GET /api/imagenes/<nombre>` entrega el archivo solo como `image/png` o `image/gif`.
+  - [x] `DELETE /api/imagenes/<nombre>` borra solo ese archivo, deja una línea en `web.log` con la IP y responde 200; si no existe, 404.
+  - [x] Un nombre que incumple RN-18 (tras decodificar la URL), un enlace simbólico o `../configuracion.json` se rechazan sin leer ni borrar.
+  - [x] La carpeta de imágenes es el `directorio` de la configuración; si esta no se puede leer, o su `directorio` es relativo, se usa `DEFAULT_IMAGE_DIR` = `/home/pi/ficheros` y cada uso deja un WARNING en `web.log`; carpeta inexistente o sin permiso, 503 con el motivo en las cuatro rutas de `/api/imagenes`; una prueba comprueba que `DEFAULT_IMAGE_DIR` coincide con el `directorio` de `raspberry-panel/panel/configuracion.json` (RG-30).
+- **Pruebas:** tdd
+- **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-39`; `py -3 -m pytest raspberry-panel/tests` (UAT-25)
+- **Riesgo y autorización:** borra imágenes del usuario a petición suya; las pruebas solo en `tmp_path`.
+- **Notas:** funciones de `WebActions` sin HTTP. El borrado va bajo el `threading.Lock` único del módulo; las lecturas toleran que el archivo desaparezca. RN-18, nombre: 1 a 100 caracteres de `A-Z a-z 0-9 _ - .` y espacio, sin empezar por punto.
+- **Ejecución:** 2026-12-06 · Creado raspberry-panel/panel/WebActions.py (1.0.0); modificados WebServer.py (1.1.0), LedMatrixAnimation.py (__version__ 1.5.0, cabecera 1.0.11), README.md y CHANGELOG.md (1.5.0). Verificación: tools/tdd.py verde T-39 registrado (mismas pruebas del rojo, intactas); py -3 -m pytest raspberry-panel/tests: 676 passed, 1 skipped (enlace simbólico no disponible en Windows); check_cabecera y check_documentacion_codigo sin errores ni avisos. Decisión (objeción 1, opción b, autorizada por el Orquestador): el 404 de una imagen que no existe no es un rechazo del borde y se registra a INFO; el 400 por nombre no válido, a WARNING; el 503 de la carpeta, a ERROR con su ruta; el WARNING de DEFAULT_IMAGE_DIR sale en cada operación. Contrato de nombres: WebActions.DEFAULT_IMAGE_DIR (literal de módulo, leído en cada llamada), WebActions._lock (único threading.Lock del módulo; T-40 y T-41 deben reutilizarlo), WebActions.ActionError(status, message, detail), valid_image_name(name), image_dir(), list_images(), read_image(name) -> (bytes, tipo), delete_image(name, client_ip); en WebServer, IMAGES_ROUTE, IMAGE_ROUTE_PREFIX, _run_action y _delete_image; el nombre es todo lo que sigue a /api/imagenes/, decodificado una vez con unquote. La configuración se lee con json.load (no con Config, que exige las demás claves); un OSError al leerla, también PermissionError, da DEFAULT_IMAGE_DIR. Sin desviaciones de la ficha. Notas solo para Windows (en la Pi no ocurren): Windows no deja borrar un archivo abierto (daría 503) y con Python 3.13 o posterior os.path.isabs('/home/pi/ficheros') es False. .agentes/version.json no existe: la versión se subió a mano, como pidió el encargo.
+
+### T-40 · Subir imágenes validadas desde la API
+
+- **Requisitos:** RF-23, SEG-8, SEG-9, SEG-11
+- **Objetivo:** `POST /api/imagenes?nombre=…` publica una imagen solo si cumple RN-18, sin dejar nunca un archivo a medias (DA-22).
+- **Archivos:** modificar `raspberry-panel/panel/WebActions.py` y `WebServer.py` · no tocar `Animation.py`
+- **Hecho cuando:**
+  - [x] Un PNG o GIF válido queda en `directorio` (extensión en minúsculas, modo 0664, publicado con `os.link`), responde 201 y deja línea en `web.log`.
+  - [x] Nombre no válido, tipo o extensión falsos o contenido corrupto da 400 con el motivo; nombre existente, 409; más de 5 242 880 B, rechazo; sin 100 MB libres tras guardar, 507; carpeta de imágenes inexistente o sin permiso, 503 (la misma resolución de carpeta y `DEFAULT_IMAGE_DIR` de T-39, también para purgar los `.subida-*`): en ningún caso se crea ni cambia un archivo.
+  - [x] Se aplican los límites exactos de RN-18 (PNG 10 000 × 1 000; GIF 25 000 000 de frames × ancho × alto y 500 frames) y un frame que se sale de la pantalla lógica se rechaza antes de decodificarlo.
+  - [x] Solo se publica si `Animation` genera al menos 1 frame sin `ImageLoadError`.
+  - [x] Dos subidas simultáneas del mismo nombre guardan una; el temporal `.subida-*` se borra siempre y la web borra al arrancar los que queden.
+- **Pruebas:** tdd
+- **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-40`; `py -3 -m pytest raspberry-panel/tests` (UAT-24)
+- **Riesgo y autorización:** entrada hostil que luego procesa el panel como root (RI-16, aceptado). La memoria se mide en la Pi en la verificación de F5 (RG-29).
+- **Notas:** cuerpo copiado por bloques a `tempfile.mkstemp(prefix=".subida-", suffix=ext)` en `directorio`; un único candado; `os.fchmod` se prueba con un doble (RG-26). RG-29 pide un GIF cuyo 2.º frame declare 4 000 × 4 000.
+- **Ejecución:** 2026-12-06 · Modificados raspberry-panel/panel/WebActions.py (1.1.0), WebServer.py (1.2.0), LedMatrixAnimation.py (__version__ 1.6.0, cabecera 1.0.12), README.md y CHANGELOG.md (1.6.0); Animation.py sin tocar. Verificación: tools/tdd.py verde T-40 registrado (mismas pruebas del rojo, intactas); pytest raspberry-panel/tests con el .venv (Python 3.15.2, Pillow 13.0.0): 792 passed, 1 skipped; check_cabecera y check_documentacion_codigo sin errores ni avisos. Contrato: POST /api/imagenes?nombre=<n>: la consulta tiene exactamente un parámetro nombre, no vacío, decodificado una vez con unquote (no unquote_plus); si no, 400. WebServer lee el cuerpo entero (6 MB como máximo por el borde) antes de responder, también si lo rechaza, para que no haya RST; si el cuerpo es más corto que Content-Length, 400. Responde 201 {nombre, bytes}. WebActions.upload_image(name, data, client_ip) -> nombre guardado. Hace normalize_upload_name (extensión en minúsculas), valid_image_name y la validación en memoria antes del disco: 5 242 880 B; PNG con firma, IHDR de 10000x1000 como máximo y Image.verify (CRC); GIF recorrido por bloques con struct, sin decodificar: 500 frames como máximo, frames x ancho x alto de la pantalla lógica <= 25 000 000 y cada descriptor dentro de la pantalla (RG-29). Después, bajo WebActions._lock: _checked_dir (503), os.path.lexists (409), shutil.disk_usage(carpeta).free >= cuerpo + MIN_FREE_BYTES (507), tempfile.mkstemp(prefix='.subida-', suffix=ext, dir=carpeta) (PermissionError da 503), escritura, os.fchmod(fd, 0o664), Animation.Animation(temporal, VALIDATION_PANEL_HEIGHT, VALIDATION_PANEL_WIDTH) (ImageLoadError o frames vacío dan 400; el archivo de Pillow se cierra), y os.link(temporal, final) (FileExistsError da 409; cualquier otro OSError, 500 genérico con logger.exception). En finally se borra siempre el temporal. Al final, INFO con la IP y el nombre en %r. WebActions.purge_uploads() no recibe argumentos ni lanza: borra los .subida-* de image_dir() bajo el candado y anota a WARNING con %r lo que no puede listar o borrar. WebServer.main() la llama tras setup_logging() y antes de make_server. Decisiones: MIN_FREE_BYTES = 100 MiB (104 857 600); alto y ancho de validación fijos, 18 x 24 (un panel de configuracion.json; decisión del Orquestador; basta con que salga 1 frame); _run_action registra 409 y 507 a WARNING (antes ERROR; decisión del Orquestador). Las pruebas se corrigieron por las 4 objeciones de la revisión (visibles sin ocultos, carpetas sin mtime en arbol, tile[0][1], aislamiento de T-38). Sin desviaciones de la ficha. Riesgo: en la Pi la validación del GIF de 25 M px con Animation llega a unos 200 MB de pico (una sola a la vez, por el candado); se mide en la verificación de F5. .agentes/version.json no existe: la versión se subió a mano.
+
+### T-41 · Editar la configuración desde la API
+
+- **Requisitos:** RF-25, RF-22, SEG-7, SEG-8
+- **Objetivo:** `GET /api/estado` muestra la configuración y el plazo, y `PUT /api/configuracion` guarda solo valores válidos (DA-22).
+- **Archivos:** modificar `raspberry-panel/panel/WebActions.py` y `WebServer.py` · no tocar `Config.py` salvo lo imprescindible
+- **Hecho cuando:**
+  - [x] `/api/estado` da `token`, `configuracion` con solo las 10 claves de RN-19 (sin `directorio` ni `DEBUG`), `editables`, `tiempo_en_marcha_s` (o `null`), `plazo_h` y `vencido`.
+  - [x] Si la configuración no se puede leer, `configuracion` es `null`, `error_configuracion` dice el tipo sin rutas y no se puede guardar.
+  - [x] Un envío válido cambia solo las claves enviadas, conserva las demás y su orden, responde 200 con `vencido` calculado con las horas nuevas y deja línea en `web.log`.
+  - [x] Un valor fuera de RN-19, `NaN`, infinito, booleano, texto o una clave no editable da 400 con `campo` y no cambia el archivo.
+  - [x] Se escribe con temporal, modo 0664, `fsync` y `os.replace`: un fallo al escribir deja el archivo anterior intacto.
+- **Pruebas:** tdd
+- **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-41`; `py -3 -m pytest raspberry-panel/tests` (UAT-26)
+- **Riesgo y autorización:** escribe `configuracion.json`; las pruebas solo en `tmp_path` con `PANEL_CONFIG`.
+- **Notas:** editables: `repeticiones` y `repeticiones_gif` (entero 1 a 100), `velocidad` (0,01 a 10), `horas_apagado` (0 o 0,25 a 24). El plazo sale de `Shutdown.deadline_hours`. PQ-11: `directorio` y `DEBUG` ni se ven ni se editan.
+- **Ejecución:** 2026-12-06 · verde con tools/tdd.py (toda la batería de raspberry-panel/tests). WebActions.py 1.2.0: panel_status(), parse_config_body(), update_config(), ActionError.field; WebServer.py 1.3.0: GET /api/estado y PUT /api/configuracion; versión del producto 1.7.0 (LedMatrixAnimation.py, README, CHANGELOG). Contrato fijado por las pruebas: GET /api/estado da token + panel_status(); PUT /api/configuracion recibe un objeto JSON en UTF-8 estricto (json.loads sobre texto, no sobre bytes) y responde 200 con configuracion visible, tiempo_en_marcha_s, plazo_h y vencido, o {error, campo} (campo = primera clave que falla en el orden recibido). Configuración por Config.config_path(); tiempo en marcha con Shutdown.uptime_seconds() (lee Shutdown.UPTIME_FILE al llamar); plazo con Shutdown.deadline_hours. Escritura bajo WebActions._lock (único Lock): validar, leer y escribir en una sección crítica; tempfile.mkstemp(dir=<carpeta de la configuración>) por atributo del módulo, os.fchmod(fd, 0o664), os.fsync(fd), cierre y un solo os.replace; un fallo da 500 limpio, línea ERROR y borra el temporal. Valores externos al registro con %r recortado a 60 caracteres. Preguntas abiertas resueltas (criterio por defecto): cuerpo {} da 400 sin campo; claves repetidas: vale la última (json); 2.0 en repeticiones no vale (solo int); configuración ilegible: PUT da 409 y GET da plazo_h 5 y vencido calculado con él; sin tiempo en marcha, tiempo_en_marcha_s null y vencido false; anidado de más de 32 niveles da 400; floats no finitos del archivo salen como null en el estado. Riesgo: en Windows un antivirus puede retener el temporal y os.replace fallar de forma esporádica (500 limpio, sin reintento); un corte entre mkstemp y replace deja un .configuracion-*.tmp que no se purga al arrancar.
+
+### T-42 · Reiniciar o apagar desde la API
+
+- **Requisitos:** RF-26, SEG-8, SEG-12
+- **Objetivo:** `POST /api/reiniciar` y `/api/apagar` ejecutan por sudo las dos únicas órdenes permitidas e informan si fallan (DA-16, DA-22).
+- **Archivos:** modificar `raspberry-panel/panel/WebActions.py` y `WebServer.py` · no tocar `Shutdown.py`
+- **Hecho cuando:**
+  - [x] Reiniciar ejecuta `sudo -n /usr/bin/systemctl restart panel.service` y apagar `sudo -n` más `Shutdown.SHUTDOWN_COMMAND`, como listas fijas, sin `shell=True`, con tiempo límite y sin datos de la petición.
+  - [x] Si va bien, 200; si falla o vence el tiempo, 500 con «la orden falló» y el código, y la salida de error en `web.log`.
+  - [x] Sin testigo no se ejecuta ninguna orden.
+  - [x] Cada acción deja una línea en `web.log` con la IP y el resultado.
+- **Pruebas:** tdd
+- **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-42`; `py -3 -m pytest raspberry-panel/tests` (UAT-28 en la Pi)
+- **Riesgo y autorización:** las pruebas sustituyen `subprocess.run`: nunca ejecutan `sudo` ni `shutdown`.
+- **Notas:** `RESTART_COMMAND` vive en `WebActions.py` (contrato con T-46).
+- **Ejecución:** 2026-12-06 · verde con tools/tdd.py (toda la batería de raspberry-panel/tests; test_t42 160 pasan). WebActions.py 1.3.0: RESTART_COMMAND, SUDO_PREFIX, RESTART_TIMEOUT_SECONDS=60, SHUTDOWN_TIMEOUT_SECONDS=30, restart_panel(ip), shutdown_pi(ip), _run_system_command; WebServer.py 1.4.0: POST /api/reiniciar y /api/apagar (_system_action lee y descarta el cuerpo); versión del producto 1.8.0 (LedMatrixAnimation.py, README, CHANGELOG). Contrato fijado por las pruebas: subprocess.run por atributo del módulo con [sudo, -n] + constante leída al llamar (lista nueva, la constante no se modifica), capture_output en bytes, sin check ni intérprete de órdenes, con timeout; la respuesta sale después del resultado: 200 {accion, resultado: ok} con línea INFO (IP y acción) escrita antes de responder; 500 «la orden falló (código N)», «(tiempo vencido)» o «(TipoDeOSError)» como ActionError, con la acción y la repr de la salida de error (recortada a 300 caracteres) solo en el detalle de la línea ERROR; CalledProcessError se captura aunque no haya check; otros fallos (RuntimeError, ValueError…) dan el 500 genérico. La orden se ejecuta bajo WebActions._lock (único Lock) con espera: la segunda acción espera y da 200; GET /api/estado no usa el candado. El cuerpo, si llega, se lee y se descarta. Riesgos para UAT-28: shutdown -h now puede cortar la conexión antes del 200; durante un reinicio (hasta 60 s) las subidas y los guardados esperan al candado.
+
+### T-43 · Entregar los logs desde la API
+
+- **Requisitos:** RF-27, SEG-1
+- **Objetivo:** `GET /api/log` da las últimas líneas de los dos logs como texto (DA-22).
+- **Archivos:** modificar `raspberry-panel/panel/WebActions.py` y `WebServer.py`
+- **Hecho cuando:**
+  - [x] Responde `{"panel": [...], "web": [...]}` con como mucho 200 líneas de cada uno, las últimas.
+  - [x] Bytes nulos o no UTF-8 se sustituyen sin error, y una línea con `<script>` llega literal en el JSON.
+  - [x] Un log que no existe o rota a la vez da una lista vacía o lo que haya, sin 500.
+  - [x] Solo lee un bloque acotado desde el final del archivo.
+- **Pruebas:** tdd
+- **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-43`; `py -3 -m pytest raspberry-panel/tests` (UAT-27)
+- **Riesgo y autorización:** ninguno de borrado.
+- **Notas:** `animation_panel.log` está junto al código; `web.log`, en la carpeta de `config_path()`.
+- **Ejecución:** 2026-12-06 · programador-python · GET /api/log en WebServer.py (LOG_ROUTE, solo GET, consulta ignorada, sufijos y otros métodos 404) y WebActions.read_logs(web_log) / _log_tail en WebActions.py. Contrato: {panel, web} con como mucho 200 líneas, las últimas; bloque final LOG_TAIL_BYTES = 64 KiB (decisión de T-43, objeción menor del revisor: el docstring de las pruebas dice >=16 KiB pero una prueba exige una línea de 20 KB entera), tamaño tomado de la manija abierta; quita NUL, parte solo por \n, quita un \r final, decode utf-8 replace; OSError da [] y una línea en web.log solo con nombre y tipo del error (DEBUG si no existe, WARNING si no), nunca la ruta. Ruta de web.log la pasa WebServer (web_log_path); animation_panel.log en _CODE_DIR. Versión 1.9.0 (2026-12-06) en LedMatrixAnimation.py, README y CHANGELOG. Verde: tools/tdd.py verde con toda la batería de raspberry-panel/tests; T-43: 132 pasan, 1 se salta en Windows (borrar web.log abierto). check_documentacion_codigo: 0 errores.
+
+### T-44 · Construir la página de gestión de imágenes
+
+- **Requisitos:** RF-22, RF-23, RF-24, SEG-1, SEG-6, SEG-10
+- **Objetivo:** desde un móvil se ven, suben y borran imágenes (DA-21).
+- **Archivos:** crear `raspberry-panel/panel/web/index.html`, `app.js` y `estilo.css` · no tocar los `.py`
+- **Hecho cuando:**
+  - [x] `app.js` no contiene `innerHTML`, `outerHTML`, `insertAdjacentHTML`, `document.write`, `eval` ni `new Function`: la lista, con nombre y vista previa, se construye con `createElement` y `textContent`.
+  - [x] `index.html` no tiene ningún `<script>` sin `src`, etiquetas `<style>` ni atributos `style=` u `on*=`.
+  - [x] Ninguno de los tres archivos contiene `http://` ni `https://`.
+  - [x] `app.js` sube como `application/octet-stream` con `X-CSRF-Token` y no envía un archivo de más de 5242880 B.
+- **Pruebas:** tdd
+- **Verificación:** unitaria (estática, DT-20) · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-44`; `py -3 -m pytest raspberry-panel/tests`. La interacción se comprueba en la verificación de F5 (UAT-23 a UAT-25): a 360 px sin desplazamiento horizontal, sin pedir datos personales, motivo de un rechazo, `confirm()` al borrar, aviso de que se aplica al reiniciar y petición de recargar ante un 403
+- **Riesgo y autorización:** ninguno de borrado de código.
+- **Notas:** la página, además de los criterios, cumple lo que se verifica en F5 (ver «Verificación»). Sin librerías ni estilo Cencora (RF-22). El testigo se pide a `/api/estado`; la lista y el borrado usan las rutas de T-39.
+- **Ejecución:** 2026-12-06 · Creados raspberry-panel/panel/web/index.html, app.js (cabecera 1.0.0) y estilo.css; versión del panel 1.10.0 (LedMatrixAnimation.py __version__ y cabecera 1.0.16, README, CHANGELOG [1.10.0]). Contrato fijado por las pruebas (criterio mínimo por defecto del Probador, aceptado): cada archivo <= 100 KiB y total <= 200 KiB; UTF-8 sin BOM; testigo en la clave token de GET /api/estado, solo en memoria; sin almacenamiento del navegador ni otras API de red que fetch a /api/; nombres a la ruta con encodeURIComponent; límite de cliente archivo.size > 5242880 (5 MiB exactos sí se envían); el 413 y demás rechazos enseñan el campo error; 403 pide recargar; estados cargando/vacío/error con aria-live; confirm() sin prefijo con el nombre; una columna sin anchos fijos > 360 px. Decisiones: script type=module; pedirApi (AbortController, 15 s consulta y 120 s subida), accionConTestigo y avisar son comunes para T-45, que añadirá sus secciones en el hueco marcado de index.html; botones bloqueados durante cada acción (sin doble envío); vista previa a 6rem con image-rendering pixelated. Objeciones de revisión (outline con decimales y @media en px) esquivadas con outline: 3px y max-width en em. Verificación: tdd.py verde T-44 registrado con la batería completa raspberry-panel/tests en verde (66/66 de T-44); check_frontend 0 errores, 2 avisos explicados: [UX] confirm() lo exige la ficha y [CSP] la cabecera la manda WebServer (la comprueban las pruebas); check_cabecera 0 errores. Desviación: check_estilo da 10 errores de tokens Cencora y de tema no cargado, porque la ficha dice «sin librerías ni estilo Cencora» (RF-22) y las pruebas prohíben otros archivos en web/; se deja así, decisión del usuario. No verificado (manual en F5, UAT-23 a UAT-25): pintado real, 360 px, foco y orden de tabulación, contraste, lector de pantalla.
+
+### T-45 · Completar la página con el control del panel
+
+- **Requisitos:** RF-25, RF-26, RF-27, SEG-1
+- **Objetivo:** desde la página se edita la configuración, se reinicia o apaga y se leen los logs.
+- **Archivos:** modificar `raspberry-panel/panel/web/index.html`, `app.js` y `estilo.css` · no tocar los `.py`
+- **Hecho cuando:**
+  - [ ] Muestra las 10 claves de RN-19, deja editar solo las 4 editables y, ante un 400, nombra el campo; con `error_configuracion` lo muestra y no deja guardar.
+  - [ ] Reiniciar pide `/api/estado` justo antes, avisa en el `confirm()` si el plazo ya venció (la Pi se apagará) y sin confirmar no hace nada.
+  - [ ] Apagar pide `confirm()`; si una orden falla se muestra el error.
+  - [ ] Los dos logs se ven por separado, como texto: un `<script>` se ve literal.
+  - [ ] A 360 px sigue sin desplazamiento horizontal y las acciones siguen disponibles con la configuración rota.
+- **Pruebas:** manual: casos PF que preparará el Probador funcional (UAT-23, UAT-26, UAT-27)
+- **Verificación:** manual · `py -3 WebServer.py` sobre una copia de `panel/` con su `configuracion.json`, navegador del PC a 360 px, según el guion; reiniciar y apagar deben mostrar «la orden falló»; informe «apto»; `py -3 -m pytest raspberry-panel/tests` con las estáticas de T-44 en verde
+- **Riesgo y autorización:** en el PC no hay `sudo` de Linux: no ejecutar el guion de apagar en la Pi sin el usuario (UAT-28).
+- **Notas:** mismas reglas de DA-21 que T-44. Manual por la excepción de DT-20.
+- **Ejecución:** 2026-12-06 · Modificados raspberry-panel/panel/web/index.html, app.js (cabecera 1.1.0) y estilo.css; versión del panel 1.11.0 (LedMatrixAnimation.py __version__ y cabecera 1.0.17, README, CHANGELOG [1.11.0]). Hecho: sección Configuración (4 campos number con label para las editables de RN-19 que da el servidor en editables; las otras claves visibles en un dl como texto; PUT /api/configuracion con JSON; 400 con campo: la página nombra el campo, le pone aria-invalid y le da el foco; con error_configuracion enseña el motivo en role=alert y bloquea campos y Guardar; plazo: tiempo en marcha, plazo_h y aviso si vencido). Reiniciar: pide /api/estado justo antes (sin repintar los campos, para no perder lo escrito), confirm() que avisa si el plazo venció (la Pi se apagará), sin confirmar no hace nada; POST /api/reiniciar con espera de 75 s. Apagar: confirm() que avisa de que se corta la conexión; POST /api/apagar con espera de 45 s; si no hay respuesta, se explica que es lo esperado si se estaba apagando. Los errores de las órdenes (500 «la orden falló») se enseñan con el campo error. Logs: botón que pide GET /api/log y pinta panel y web por separado en pre con textContent (pre-wrap, overflow-wrap anywhere, max-height con su propio desplazamiento). Reiniciar, apagar y logs no dependen de la configuración. Botones bloqueados durante cada acción. Las claves del servidor se tratan como datos no fiables (hasOwnProperty, textContent). Verificación automática: pruebas estáticas de T-44 66/66 y batería completa raspberry-panel/tests 1389 pasan y 2 saltadas; check_frontend 0 errores y 4 avisos ([UX] confirm(), que exige la ficha, y [CSP], que manda WebServer); check_cabecera 0 errores. check_estilo: misma desviación aceptada en T-44 (sin Cencora, RF-22). No verificado (manual, UAT-26 a UAT-28 con el guion del Probador): que todo se pinte y funcione en el navegador, a 360 px sin desplazamiento horizontal, «la orden falló» en el PC al reiniciar y apagar, un <script> literal en los logs, el 400 nombrando el campo, la configuración rota, el foco y el contraste. Falta el informe «apto» del Probador para pasar a hecha.
+
+### T-46 · Instalar el panel y la web con install.sh
+
+- **Requisitos:** RF-20, RF-12, SEG-12
+- **Objetivo:** `bash install.sh`, como `pi`, instala o actualiza panel, web y permisos en la Pi (DA-23).
+- **Archivos:** crear `raspberry-panel/install.sh` · no tocar `panel/`
+- **Hecho cuando:**
+  - [x] Como root sale con código ≠ 0 sin tocar nada; antes de cambiar nada comprueba `sudo -n true`, Python 3.11 o superior y las dos órdenes de DA-16; cada paso se anuncia y un fallo nombra el paso y sale con código ≠ 0.
+  - [x] Crea `panelweb` (sin shell ni casa, fuera de `sudo`), añade `pi` a su grupo y deja carpetas, dueños y modos de DA-17 (incluido `chmod o+x /home/pi` si hace falta, PQ-9).
+  - [x] Copia el código sin `configuracion.json`, logs ni `__pycache__`; la configuración solo si no existe; las imágenes solo si la carpeta falta o está vacía; no borra nada; crea el venv, instala `requirements.txt` y comprueba `import board, neopixel`.
+  - [x] La regla de sudoers (root, 0440, validada con `visudo -cf`) coincide con `RESTART_COMMAND` y `SHUTDOWN_COMMAND`, comprobado por una prueba (RG-24).
+  - [x] Instala y habilita las dos unidades, muestra plazo y tiempo en marcha con `Shutdown.py`, avisa si reiniciar apagará la Pi y de volver a entrar por SSH, y su último paso reinicia los dos servicios.
+- **Pruebas:** tdd
+- **Verificación:** unitaria · `py -3 tools/tdd.py verde doc/tareas/2026-11-22-panel-raspberry-arreglos.md T-46`; `py -3 -m pytest raspberry-panel/tests`; `bash -n raspberry-panel/install.sh` si hay bash. El comportamiento real, en la Pi por el usuario (UAT-20, verificación de F5)
+- **Riesgo y autorización:** crea usuarios, sudoers y servicios en la Pi: solo lo ejecuta el usuario; ningún agente lo ejecuta. Las pruebas solo leen el archivo.
+- **Notas:** `set -Eeuo pipefail` y `trap ERR`. Los criterios que solo se ven en la Pi se marcan por revisión del código y los confirma UAT-20. Supera el límite de líneas: un instalador parcial no se puede probar. Los finales LF los fija T-29. Dependencia de T-45 relajada (decisión del usuario, 2026-12-06): `check_tareas.py` solo admite «hecha» como dependencia cumplida y no tiene sintaxis para «por verificar», así que T-45 se quitó de la columna «Depende de». T-45 sigue siendo requisito previo real: T-46 solo puede pasar a `hecha` si T-45 está `por verificar` o `hecha` (la UAT-26 a UAT-28 de T-45 queda pendiente del usuario), y el cierre de F5 exige T-45 `hecha`.
+- **Ejecución:** 2026-12-06 · programador-python. Creado raspberry-panel/install.sh (LF, cabecera 1.0.0 manual): bash con set -Eeuo pipefail, paso() anuncia 11 pasos y trap al_fallar ERR nombra el paso y sale con 1. Uso: bash install.sh como pi, sin sudo; como root sale con 1 sin tocar nada. Contrato con test_t46_instalador.py (criterio mínimo del Probador): script lineal, unidades literales en enable y restart, regla de sudoers literal en heredoc sobre un temporal de mktemp, avisos desde bash antes del último reinicio, sin here-strings, solo mensajes tras el último restart, sin dry-run. Decisiones: (1) configuración antigua (decisión del usuario vía Orquestador): si panel-datos no tiene configuracion.json y existe la de la carpeta del código (instalación antigua), se copia esa una sola vez (0664, pi:panelweb) en lugar de la del repositorio; la antigua no se borra; las pruebas lo permiten. (2) Si el plazo ya venció, tras el aviso espera 15 s para poder cancelar con Ctrl+C (mitiga RG-22; DA-23 solo pide avisar). (3) El aviso de SSH sale antes del reinicio y se repite al final. (4) Copia del código con tar --no-overwrite-dir (sin rsync), excluye *.log y *.log.*; imágenes con install -m 0664 vía find -maxdepth 1. (5) useradd --system --user-group. (6) El plazo lo calcula Python con Shutdown.deadline_hours y uptime_seconds (-B, sin __pycache__); configuración ilegible da el plazo por defecto. Versión del producto 1.12.0 (LedMatrixAnimation.py, README, CHANGELOG). Verificación: verde de tdd registrado (doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-46.json), batería raspberry-panel/tests en verde, bash -n dentro de las pruebas (Git Bash), check_cabecera --git sin errores. Pendiente en la Pi (UAT-20): ejecución real, repetición y permisos; pip necesita red en cada ejecución; sudo -n exige que pi no tenga contraseña de sudo. No se ejecutó install.sh ni nada con sudo.
 
 ## Bitácora
 
@@ -686,6 +927,67 @@ Salida pasada por el usuario desde la Pi (RP2), de solo lectura:
 - El usuario confirma («sí a las dos») que es una instalación nueva, con los archivos del repositorio al terminar F5, y que el servicio se ejecuta como `pi`: T-26 sigue como está escrita.
 - Avisado al usuario: `pi` conserva la contraseña por defecto con SSH activado; debe cambiarla.
 
+### 2026-12-05 · Cierre de F3
+
+Fase intermedia. T-14, T-15 y T-16 hechas (T-16: `0118919` y `127233c`).
+1. Verificar: Cuestionador *verificar* conforme con condiciones, 0 bloqueantes. Cumplidas: `git log` de las pruebas de caracterización solo da `5de8d2b` (DT-10); `T-15.json` en git (`30ca9a5`; `T-16.json` entró en el commit de la tarea, desviación de DT-15); `graphify update .` hecho. Z-1 y Z-7 del documento de diseño y las referencias de línea de la arquitectura se dejan a T-33.
+2. Probar: `informe-2026-12-05-220537.md` APTO: 16 pasan, PF-08 aplazado. Decisiones del usuario: DEF-1 (`panel_hor`/`panel_ver` = 0 no da error) aceptado como limitación; DEF-2 (bucle sin pintar) diferido a T-23, que ya cubre `repeticiones` <= 0.
+3. Documentar: manual actualizado hasta F3; `check_manual.py` 0 errores y 0 avisos.
+4. Desarrollo: versión 1.0.2, CHANGELOG y README al día.
+5. Pendiente en F4: el Probador ajusta PF-17 a lo que pide T-23 y añade `repeticiones` = 0; defecto anotado por el Documentador: `except:` sin tipo en `Animation.py` (Ctrl+C durante la carga de una imagen deja ERROR y para el panel), a revisar en T-21.
+
+Escalera: sin decisiones automáticas. Siguiente: F4, T-17, tras decidir la ampliación (instalador, apagado y web) que está en análisis.
+
+### 2026-12-05 · Ampliación pedida y respuestas del usuario
+
+El usuario añade a F5: instalador `install.sh`, apagado tras las horas del JSON programado por la app y página web sin contraseña (subir, ver y borrar imágenes, editar configuración, reiniciar, apagar, ver log). La prueba en la Pi (Zero 2 W, 425 MB) muestra que el panel necesita `root`: el servicio del panel corre como `root` y la web nunca. Sustituye a la confirmación de `User=pi` de T-26. «Sí a todo» a PA-10 a PA-20 (incluido eliminar `apagado.sh`), con el límite de GIF rebajado a 25 000 000. El detalle queda en el análisis; T-26, T-27, T-29 y T-30 y la arquitectura quedan pendientes de rediseño y refaseo.
+
+### 2026-12-05 · Análisis ampliado aprobado; sin comité
+
+El usuario responde PA-21 (PNG de 1 000 px de alto como máximo) y aprueba el análisis (`check_analisis.py` 0 errores). El umbral del comité se cumple (27 requisitos; integraciones); el usuario decide no convocarlo.
+
+### 2026-12-06 · Refaseo de la ampliación aprobado; desarrollo seguido
+
+El Faseador refasea (T-35 a T-46, T-27 descartada). El usuario («a y B haz todo el desarrollo sin para y mañana haremos ronda de pruebas y el resto de tareas que requieran autorización»): PA-3 opción A (`/home/pi/ficheros` por defecto, con el motivo en `web.log`); PA-4 opción B (F5 entera); aprueba el documento y pide desarrollar sin paradas. Las pruebas con el usuario, las de la Pi y lo que necesite su autorización quedan para mañana. Entretanto no se hace `/clear` entre fases.
+
+### 2026-12-06 · Autorización del usuario: pruebas de caracterización leen BANNERS/
+
+El usuario movió, sin commit, `banner1.png` a `banner12.png` de `raspberry-panel/ficheros/` a `raspberry-panel/ficheros/BANNERS/` y añadió GIF nuevos en `ficheros/`. Las 12 pruebas de huellas de T-12 fallaban con `FileNotFoundError`. Decisión expresa del usuario: «las pruebas leen BANNERS/». Excepción a DT-10 (pruebas congeladas) autorizada solo para cambiar la ruta de esos PNG; los sha256 de T-13 y de los registros TDD se recalculan, y las huellas de contenido no cambian. PA-3 resuelta en DA-22 (opción A): T-39 y T-40 se desbloquean.
+
+Hecho por el Probador: una sola línea de `test_caracterizacion_pancartas.py` (`FICHEROS / "BANNERS" / "banner{0}.png"`); 12 pruebas en verde. sha256 nuevo de ese archivo: `62a66415ae786595d75c94bef7334d14db5e2c1ad52b7c93523c89244d58c0af` (sustituye al de T-13). `conftest.py` no cambia: `102dd148cd9f6910f4706aec00c832175182a96192821d41c877e0d97f104496`.
+
+### 2026-12-06 · Sin commits hasta nueva orden
+
+El usuario: «he dicho sin commits, continúa sin parar». Desde T-17 los programadores no hacen `git add` ni `git commit`: todo queda en el árbol de trabajo y cada Ejecución lo dice. Los commits, cuando el usuario los pida, se harán juntos (la versión sube a mano en cada tarea, como hasta ahora, y el CHANGELOG conserva una entrada por tarea).
+
+### 2026-12-06 · T-17: verde aceptado con la huella cambiada
+
+`tools/tdd.py verde` rechaza el verde de T-17 porque `test_caracterizacion_pancartas.py` cambió de huella tras el rojo (`62a66415…` a `a76d7d38…`): solo cambió la cabecera (versión 1.0.1 y fecha), por exigencia de `check_cabecera.py`; la herramienta no permite actualizar la huella sin un rojo falso. Decisión expresa del usuario (2026-12-06): aceptar el verde ya registrado (2026-12-06T08:14:38, 87 pruebas, `pruebas_intactas: true`, antes de tocar la cabecera). Las aserciones no cambian. Desde T-18 el rojo toma la huella con la cabecera nueva. Mejora pendiente para el usuario, fuera de alcance: un paso `rehuella` en `tools/tdd.py` (zona protegida).
+
+### 2026-12-06 · T-17: cabecera de la prueba
+
+`gestor_tareas.py` exige además estampar la cabecera de `test_t17_rgb_sobre_negro.py` (desfasada por la hora). Es el mismo caso (solo cambia la cabecera, no las aserciones) y lo cubre la misma aceptación del usuario; lo estampa el Probador, dueño del archivo.
+
+### 2026-12-06 · Regla del usuario: verde con prueba corregida por el canal prueba
+
+T-18: al implementar, un dato de `test_t18_gif_estatico.py` estaba mal (un GIF sin transparencia donde la prueba la suponía); el Probador lo corrigió por el canal `prueba` (1 ronda) sin cambiar el esperado de la ficha, y `tdd.py verde` rechaza el verde por el cambio de huella. Decisión del usuario, para esta y las siguientes tareas: **aceptar y anotar**. Si una prueba se corrige por el canal `prueba` (dato o cabecera, sin cambiar un esperado de la ficha), el Orquestador acepta el verde registrado, lo anota en la bitácora y la tarea pasa a `hecha`; si cambia un esperado, se pregunta al usuario. Las 94 pruebas pasan en el árbol de trabajo.
+
+### 2026-12-06 · Orden del usuario: seguir con el desarrollo de F5, sin cierres
+
+El usuario: «Continúa todo F5 en desarrollo, sáltate todo lo demás». Se encadenan las tareas pendientes (T-23 y T-24 de F4, que son dependencia de F5, y las de F5) sin cerrar fases entre medias: no se hacen el cierre de F4 (verificación, pruebas de fase, documentación, grafo) ni F6. El cierre de F4 y F5 y la fase F6 quedan pendientes de la ronda de pruebas y las autorizaciones que el usuario hará después. Sigue vigente «sin commits».
+
+### 2026-12-06 · T-25: prueba de T-16 y casos no especificados
+
+La prueba `test_t16_excepciones_log.py::test_main_conserva_dentro_del_try_la_carga_de_config_y_el_arranque` busca el texto `Config('configuracion.json')` en `main()`; DA-17 (aprobada) lo cambia a `Config(config_path())`. El comportamiento que fija (la carga de `Config` sigue dentro del `try`) no cambia, solo el texto buscado: el Orquestador autoriza al Probador a actualizarlo en esa sola aserción, bajo la regla del usuario del 2026-12-06 (prueba corregida sin cambiar un esperado de la ficha). Sin especificar y decidido por el Orquestador, con el cambio mínimo: `PANEL_CONFIG` vacía cuenta como no definida; una ruta relativa con `../` no se trata de forma especial.
+
+### 2026-12-06 · Corrección: la prueba de T-16 la decide el usuario
+
+La entrada anterior («T-25: prueba de T-16 y casos no especificados») dice que el Orquestador autoriza al Probador a cambiar la aserción de `test_t16_excepciones_log.py`. No era suya esa decisión: la ficha de T-25 manda parar y preguntar si falla una prueba de T-15 o T-16, y el arnés denegó el encargo. Queda sin efecto esa autorización; se pregunta al usuario. Siguen en pie las decisiones sobre `PANEL_CONFIG` vacía y `../`.
+
+### 2026-12-06 · Autorización del usuario: aserción de la prueba de T-16
+
+El usuario autoriza al Probador a cambiar solo el texto buscado `Config('configuracion.json')` por `Config(config_path())` en `test_main_conserva_dentro_del_try_la_carga_de_config_y_el_arranque` (`test_t16_excepciones_log.py`). La prueba sigue comprobando que la carga de `Config` está dentro del `try`.
+
 ## Cambios
 
 | Fecha | Cambio | Motivo |
@@ -695,3 +997,8 @@ Salida pasada por el usuario desde la Pi (RP2), de solo lectura:
 | 2026-11-22 | Ronda 2 (replicar) aplicada: salto de línea de T-33; T-02 y T-03 coherentes con DT-15; caracterización en `test_caracterizacion_*.py` con `conftest.py` congelado y comprobación de `git log` en la verificación de F3 a F5; PA-1/PA-2 del análisis distinguidas en T-19 y T-21. Sin tercera ronda (máximo dos) | Acta del Cuestionador técnico, ronda 2 |
 | 2026-11-23 | Refaseo: se saca de T-01 el criterio 5 (salida de las órdenes de la Pi, PA-2); queda con 4 criterios. PA-2 pasa a bloquear T-19 (Python y Pillow), T-26 (`User`) y T-27 (apagado existente y `sudo -l`) como requisito previo en sus Notas; DT-16 ajustada. No cambian dependencias, estados ni alcance | Encargo del Orquestador, modo refasear: la reorganización no necesita el dato de la Pi |
 | 2026-11-27 | Refaseo: se saca de T-14 el criterio 4 (`tools/version.py --check` con `.agentes/version.json`); queda con 3 criterios, y su verificación y riesgo se ajustan. El requisito pasa a la «Verificación de fase» de F6: el usuario crea el archivo y `--check` se ejecuta antes de cerrar F6. No cambian dependencias, estados ni alcance | Encargo del Orquestador, modo refasear: el usuario trabaja en remoto y decidió seguir sin version.json (bitácora 2026-11-27) |
+| 2026-12-05 | Refaseo: T-23 gana el criterio 4 (repeticiones a 0 o menos, caso mixto por archivo y valores en el ERROR, tras el Cuestionador) y su nota cita DEF-2 y el ajuste pendiente de PF-17; queda con 4 criterios. No cambian título, dependencias, estados, decisiones técnicas ni otras tareas | DEF-2 (PF-17), diferido por el usuario a F4 |
+| 2026-12-05 | Refaseo de la ampliación: requisitos RF-20 a RF-27 y SEG-1 a SEG-12 añadidos; RF-12 y RF-15 actualizados; DT-17 a DT-19; T-25 gana `config_path()`; T-26 pasa a DA-16; T-27 descartada; T-28 depende de T-26; T-29 y T-30 reescritas; nuevas T-35 a T-46 en F5 (T-36 elimina `apagado.sh`, autorizado); F5 pasa a entregable; PA-1 y PA-2 respondidas. T-21 gana el criterio del `except:` sin tipo y F4 cita PF-17. Sin cambios en tareas hechas. Estado del documento a `cuestionado` | Ampliación aprobada por el usuario el 2026-12-05; cierre de F3 |
+| 2026-12-06 | Refaseo: PA-3 resuelta en DA-22 (opción A). T-39 gana el criterio 5 (carpeta de imágenes, `DEFAULT_IMAGE_DIR` con WARNING, directorio relativo, 503 y prueba RG-30); queda con 5. T-40 amplía el criterio 2 con el 503 y la misma resolución de carpeta (sin criterio nuevo, para no pasar de 5). T-39 y T-40 pasan de `bloqueada` a `pendiente`. No cambian dependencias, alcance ni tareas hechas | Encargo del Orquestador; decisión del usuario (bitácora 2026-12-06) y DA-22 |
+| 2026-12-06 | Refaseo: T-46 deja de depender de T-45 en el tablero (queda en T-28, T-36, T-37) y su nota deja constancia de que T-45 sigue como requisito previo en «por verificar». Así `--siguiente` ofrece T-46, y T-29 (que depende de T-46) y T-30 siguen su cadena. No cambian otras tareas, estados, alcance ni decisiones técnicas; T-45 no pasa a `hecha` hasta su informe apto | Encargo del Orquestador; decisión expresa del usuario (2026-12-06): desarrollar install.sh mientras la prueba manual de T-45 (UAT-26 a UAT-28) está pendiente |
+| 2026-12-05 | Ronda 1 del Cuestionador (7 objeciones): aplicadas 2 (T-44 a TDD, DT-20), 3 (SEG-12 en la Pi), 5 (DT-19), 6 (T-38) y 7 (UAT-14 a la Pi). La 1 queda como PA-3 (T-39 y T-40 `bloqueada`) y la 4 como PA-4 | Acta del Cuestionador técnico |

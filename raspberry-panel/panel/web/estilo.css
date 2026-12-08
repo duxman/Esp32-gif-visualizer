@@ -1,0 +1,233 @@
+/*
+  Presentación de la página web del panel LED (DA-21, T-44).
+  Una sola columna pensada para el móvil (a 360 px sin desplazamiento horizontal),
+  Arial, colores con contraste AA y foco siempre visible. Sin librerías ni fuentes
+  externas: la CSP del servidor solo admite recursos del mismo origen.
+*/
+
+/* Variables de color y espacio: un solo sitio para cambiarlos. */
+:root {
+  --color-texto: #1a1a1a;
+  --color-fondo: #ffffff;
+  --color-suave: #f2f2f2;
+  --color-borde: #8a8a8a;
+  --color-accion: #0b5394;
+  --color-accion-texto: #ffffff;
+  --color-peligro: #a50e0e;
+  --color-foco: #e37400;
+  --espacio: 1rem;
+  --radio: 0.25rem;
+}
+
+/* El relleno y el borde cuentan dentro del ancho: así el 100 % no desborda. */
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--color-texto);
+  background: var(--color-fondo);
+}
+
+/* Columna única centrada; en pantallas anchas no crece más de 40 em. */
+.pagina {
+  max-width: 40em;
+  margin: 0 auto;
+  padding: var(--espacio);
+}
+
+h1 {
+  font-size: 1.5rem;
+  margin: 0 0 0.5rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  margin: 0 0 0.75rem;
+}
+
+.nota {
+  margin: 0 0 var(--espacio);
+}
+
+/* Zona de avisos: vacía no ocupa sitio; con texto se ve como un recuadro. */
+.aviso:empty {
+  display: none;
+}
+
+.aviso {
+  padding: 0.75rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-suave);
+  overflow-wrap: anywhere;
+}
+
+.aviso.es-error {
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+}
+
+.bloque {
+  margin: 0 0 1.5rem;
+}
+
+label {
+  display: block;
+  margin: 0 0 0.25rem;
+}
+
+.campo-archivo {
+  display: block;
+  max-width: 100%;
+  margin: 0 0 0.75rem;
+}
+
+/* Botones con objetivo táctil de 44 px como mínimo. */
+.boton {
+  min-height: 2.75rem;
+  padding: 0.5rem 1rem;
+  border: 1px solid var(--color-accion);
+  border-radius: var(--radio);
+  background: var(--color-fondo);
+  color: var(--color-accion);
+  font: inherit;
+  cursor: pointer;
+}
+
+.boton-principal {
+  background: var(--color-accion);
+  color: var(--color-accion-texto);
+}
+
+.boton-borrar,
+.boton-peligro {
+  border-color: var(--color-peligro);
+  color: var(--color-peligro);
+}
+
+/* Campos de la configuración (T-45): uno por línea, a todo el ancho disponible. */
+.campo {
+  margin: 0 0 0.75rem;
+}
+
+.campo-numero {
+  display: block;
+  width: 100%;
+  max-width: 12rem;
+  min-height: 2.75rem;
+  padding: 0.25rem 0.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  font: inherit;
+}
+
+.campo-numero[aria-invalid="true"] {
+  border-color: var(--color-peligro);
+  border-width: 2px;
+}
+
+.campo-numero:disabled {
+  background: var(--color-suave);
+}
+
+h3 {
+  font-size: 1rem;
+  margin: 1rem 0 0.5rem;
+}
+
+/* Valores de la configuración que solo se ven: nombre y valor en dos columnas que se pliegan. */
+.config-fija {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0.25rem 1rem;
+  margin: 0;
+}
+
+.config-fija dt,
+.config-fija dd {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+/* Logs: texto tal cual, con saltos de línea, partiendo las líneas largas y con su propio desplazamiento vertical. */
+.log {
+  max-width: 100%;
+  max-height: 20rem;
+  overflow-y: auto;
+  margin: 0 0 1rem;
+  padding: 0.5rem;
+  border: 1px solid var(--color-borde);
+  border-radius: var(--radio);
+  background: var(--color-suave);
+  font-family: "Courier New", Courier, monospace;
+  font-size: 0.8rem;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+
+.log:empty {
+  display: none;
+}
+
+.boton:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+/* Foco visible en todo lo que se alcanza con el teclado. */
+:focus-visible {
+  outline: 3px solid var(--color-foco);
+  outline-offset: 2px;
+}
+
+.estado-lista:empty {
+  display: none;
+}
+
+.lista-imagenes {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+/* Cada imagen: vista previa, nombre (que puede ser largo y sin espacios) y botón. */
+.imagen {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.75rem 0;
+  border-bottom: 1px solid var(--color-suave);
+}
+
+.imagen-vista {
+  max-width: 100%;
+  width: 6rem;
+  height: auto;
+  background: #000000;
+  image-rendering: pixelated;
+}
+
+.imagen-datos {
+  flex: 1 1 10rem;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.imagen-nombre {
+  display: block;
+  font-weight: bold;
+}

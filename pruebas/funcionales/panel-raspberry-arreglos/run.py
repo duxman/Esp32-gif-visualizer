@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
 """Pruebas funcionales: Panel Raspberry Pi, reorganización y arreglos.
 
-Versión: 1.1.0
-Fecha: 2026-12-05
+Versión: 1.2.0
+Última modificación: 2026-12-06 13:12 +01:00
 Función: ejecuta los casos PF-n del plan de pruebas funcionales del panel de la Raspberry (F1 a F3 programadas).
 
 Plan: doc/pruebas/2026-11-23-panel-raspberry-arreglos/plan.md
-Programados: PF-01 a PF-17 y PF-37 (F1 a F3). Los de F4 a F6 se programan al abrir su fase.
+Programados: PF-01 a PF-17 y PF-37 (F1 a F3, y PF-17 de F4). El resto de F4 a F6 se programa al abrir su fase.
 
     py -3 pruebas/funcionales/panel-raspberry-arreglos/run.py --hasta-fase F1 --nivel fase --no-interactivo
 
@@ -355,7 +355,7 @@ def pf11(ctx):
 # lo que no existe en Windows: las librerías neopixel y board, la ruta fija /home/pi/panel/ de la
 # configuración (hasta T-25) y la espera de time.sleep (valida el argumento como el real, sin
 # esperar). Tras 20 show() sale con 42: el panel está vivo y avanzando.
-VIVO, SHOWS_VIVO, LIMITE = 42, 20, 30
+VIVO, SHOWS_VIVO, LIMITE, ESPERANDO = 42, 20, 30, 43
 GUION = r'''
 import builtins, json, logging, logging.handlers, math, os, platform, runpy, sys, time, types
 panel, modo = sys.argv[1], sys.argv[2]
@@ -370,7 +370,15 @@ def redirigido(ruta, *a, **k):
 
 builtins.open = redirigido
 
+esperas = [0]
+
 def dormir(segundos):
+    # T-23: tras 3 esperas de 10 s (vuelta sin reproducir nada) el panel se da por esperando (código 43)
+    if segundos == 10:
+        esperas[0] += 1
+        if esperas[0] >= 3:
+            logging.shutdown()
+            os._exit(43)
     if not segundos >= 0:
         raise ValueError("sleep length must be non-negative")
     if math.isinf(segundos) or segundos > 9e9:
@@ -448,6 +456,9 @@ def _lanzar(ctx, cambios=None, quitar=(), texto=None, sin_config=False, modo="no
             codigo, err = r.returncode, r.stderr
         except subprocess.TimeoutExpired:
             codigo, err = None, ""
+        if "ModuleNotFoundError" in err:
+            raise Bloqueo("el intérprete no tiene las dependencias del panel (usar el de raspberry-panel/.venv): "
+                          + err.strip().splitlines()[-1])
         contenido = ""
         if log.is_file():
             with log.open("rb") as f:
@@ -497,7 +508,8 @@ def pf14(ctx):
     analisis = (RAIZ / "doc" / "analisis" / "2026-11-22-panel-raspberry-arreglos.md").read_text(encoding="utf-8")
     fila = next((l for l in analisis.splitlines() if l.startswith("| RN-7 ")), "")
     ctx.comprobar("excepción" in fila.lower() and "rotación" in fila.lower(), "RN-7 declara la excepción de rotación", fila)
-    ctx.comprobar(bool(re.search(r"20\\d\\d-\\d\\d-\\d\\d", analisis)), "el análisis está fechado")
+    ctx.comprobar("PA-6" in fila and bool(re.search(r"PA-6, 20\d\d-\d\d-\d\d", analisis)),
+                  "el análisis fecha la decisión de la excepción (PA-6)")
     fecha, hallada = "", ""
     for linea in (RAIZ / "doc" / "decisiones-arquitectura.md").read_text(encoding="utf-8").splitlines():
         m = re.match(r"## (20\d\d-\d\d-\d\d)", linea)
@@ -519,25 +531,51 @@ def pf15(ctx):
 
 
 _CLAVES = ["directorio", "repeticiones", "ancho", "alto", "panel_hor", "panel_ver", "primer_led", "velocidad"]
+def _config_mala(ctx, v):
+    r = _lanzar(ctx, **v)
+    if not any(v.get("cambios", {}).get(c) == 0 for c in ("panel_hor", "panel_ver")):
+        _caida_registrada(ctx, r)
+        return
+    # Limitación conocida (DEF-1, aceptada por el usuario el 2026-12-05): sin error y sin pintar.
+    ctx.igual(r["codigo"], VIVO, "sigue en marcha")
+    ctx.comprobar(bool(re.search(r"Total LEDs in panel: 0\b", r["log"])), "el panel no tiene ningún LED que pintar")
+    ctx.comprobar(" - ERROR - " not in r["log"], "sin línea ERROR en el log", r["log"][-300:])
+    ctx.comprobar("Traceback" not in r["log"] + r["stderr"], "sin traza", r["stderr"][-300:])
+
+
 s.variantes("PF-16", "Configuración mal formada, incompleta o con paneles a 0",
             [("mal formado", {"texto": '{"directorio": '}), ("vacío", {"texto": ""}),
              *[(f"sin {c}", {"quitar": (c,)}) for c in _CLAVES],
              ("panel_hor = 0", {"cambios": {"panel_hor": 0}}), ("panel_ver = 0", {"cambios": {"panel_ver": 0}})],
-            requisitos=["RF-19"])(lambda ctx, v: _caida_registrada(ctx, _lanzar(ctx, **v)))
+            requisitos=["RF-19"])(_config_mala)
 
 _LARGO = "A" * 100_000
 _HOSTILES = {
     "velocidad": [("NaN", float("nan")), ("negativa", -1), ("1,5", "1,5"), ("enorme", 1e308), ("100000 caracteres", _LARGO), ("NUL", "\0")],
     "ancho": [("NaN", float("nan")), ("negativo", -24), ("1,5", "1,5"), ("enorme", 10**12), ("100000 caracteres", _LARGO), ("NUL", "\0")],
     "directorio": [("número NaN", float("nan")), ("../ inexistente", "../no-existe"), ("100000 caracteres", _LARGO), ("NUL", "a\0b")],
-    "repeticiones": [("NaN", float("nan")), ("negativas", -1), ("1,5", "1,5"), ("enormes", 10**30), ("100000 caracteres", _LARGO), ("NUL", "\0")],
+    "repeticiones": [("NaN", float("nan")), ("cero", 0), ("negativas", -1), ("1,5", "1,5"), ("enormes", 10**30), ("100000 caracteres", _LARGO), ("NUL", "\0")],
 }
+
+
+def _numero_suelto(texto, valor):
+    return re.search(r"(?<![\w.-])" + re.escape(str(valor)) + r"(?![\w.])", texto) is not None
 
 
 def _hostil(ctx, v):
     r = _lanzar(ctx, cambios=v)
-    ctx.comprobar(r["codigo"] is not None, f"no se cuelga: en {LIMITE} s o cae o sigue pintando")
-    if r["codigo"] != VIVO:
+    ctx.comprobar(r["codigo"] is not None, f"no se cuelga: en {LIMITE} s o cae, o sigue pintando, o espera")
+    rep = v.get("repeticiones")
+    if isinstance(rep, int) and not isinstance(rep, bool) and rep <= 0:
+        # T-23 (RF-9, DEF-2): sin nada que reproducir espera 10 s por vuelta en lugar de girar sin pintar;
+        # no es una caída: sin traza, con 1 ERROR por vuelta que incluye repeticiones y repeticiones_gif.
+        ctx.igual(r["codigo"], ESPERANDO, "repeticiones <= 0: espera 10 s entre vueltas (43 = esperando)")
+        errores = [l.split(" - ERROR - ", 1)[1] for l in r["log"].splitlines() if " - ERROR - " in l]
+        ctx.comprobar(bool(errores), "1 ERROR por vuelta sin reproducir", r["log"][-300:])
+        ctx.comprobar(all(_numero_suelto(e, rep) and _numero_suelto(e, _config_base()["repeticiones_gif"]) for e in errores),
+                      "el ERROR incluye repeticiones y repeticiones_gif", errores[:1])
+        ctx.comprobar("Traceback" not in r["log"] + r["stderr"], "sin traza: no es una caída", r["stderr"][-300:])
+    elif r["codigo"] != VIVO:
         _caida_registrada(ctx, r)
 
 

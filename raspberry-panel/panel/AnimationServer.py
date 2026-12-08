@@ -1,7 +1,16 @@
 # -*- coding: utf-8 -*-
-# Versión: 1.0.1
-# Última modificación: 2026-11-27 15:35 +01:00
+# Versión: 1.0.3
+# Última modificación: 2026-12-07 19:09 +01:00
 # Función: reproduce las animaciones en la tira NeoPixel (o en ventana en modo simulación); registra en el log único (DA-3).
+"""Reproducción de las animaciones en la tira de LEDs del panel.
+
+Recibe los frames que prepara Animation y los pinta LED a LED en la tira
+NeoPixel, con el mapa de posiciones que calcula Panel. Sin las librerías de
+hardware (en Windows, o si no están instaladas) trabaja en modo simulación:
+no hay tira y los frames se pueden ver en ventanas del PC con
+startAnimationTest. También hace la prueba de paneles del arranque: enciende
+cada panel, uno tras otro, con un color distinto.
+"""
 import time
 import logging
 import platform
@@ -127,7 +136,13 @@ class AnimationServer():
     def testPanels(self, panel: Panel):
         """
         Prueba cada panel individualmente encendiendolo con un color distinto.
-        Panel 0: Rojo, Panel 1: Verde, Panel 2: Azul, Panel 3: Amarillo
+        Panel 0: Rojo, Panel 1: Verde, Panel 2: Azul, Panel 3: Amarillo; con más
+        de 4 paneles los colores se repiten en ese orden (colores[n % 4]).
+
+        Args:
+            panel: panel que se prueba; de él salen el número de paneles
+                (paneles_vertical x paneles_horizontal) y los LED de cada uno
+                (total_leds_panel).
         """
         if not HARDWARE_AVAILABLE or self.LedStrip is None:
             logger.warning("Hardware no disponible")
@@ -150,9 +165,11 @@ class AnimationServer():
                 led_inicio = panel_num * panel.total_leds_panel
                 led_fin = (panel_num + 1) * panel.total_leds_panel
                 
-                color = colores[panel_num]
+                # Color y nombre cíclicos con el mismo índice: con más de 4
+                # paneles se repiten en orden, sin IndexError (DA-9, SP-3).
+                color = colores[panel_num % len(colores)]
                 logger.info("Encendiendo Panel {0} ({1} color) - LEDs {2} a {3}".format(
-                    panel_num, ["Rojo", "Verde", "Azul", "Amarillo"][panel_num], led_inicio, led_fin-1))
+                    panel_num, ["Rojo", "Verde", "Azul", "Amarillo"][panel_num % len(colores)], led_inicio, led_fin-1))
                 
                 for led_id in range(led_inicio, led_fin):
                     self.LedStrip[led_id] = self.colourTuple(color)
@@ -230,6 +247,8 @@ class AnimationServer():
             The input tuple is expected in (G, R, B) order, which is then
             rearranged to create a GRB integer format.
         """
+        # Empaqueta los tres componentes en un entero de 24 bits: el primero
+        # de la tupla va al byte alto, el segundo al medio y el tercero al bajo.
         red = rgbTuple[1]
         green = rgbTuple[0]
         blue = rgbTuple[2]
@@ -299,36 +318,36 @@ class AnimationServer():
                 # Limpiar el strip
                 self.LedStrip.fill((0, 0, 0))
                 
-                # Contador de LEDs encendidos por panel
-                leds_por_panel = [0, 0, 0, 0]
+                # Contador de LEDs encendidos: un elemento por panel real
+                # (horizontales x verticales), sea cual sea su número (DA-9, RN-6).
+                leds_por_panel = [0] * (panel.paneles_horizontal * panel.paneles_vertical)
                 
-                # Iterar por cada pixel del frame usando coordenadas x,y
-                for y in range(frame.height):
-                    for x in range(frame.width):
+                # Recorrer solo la zona del frame que cabe en el panel (DA-8, RN-8):
+                # un píxel fuera del panel nunca llega a un LED ni desborda a otra fila.
+                for y in range(min(frame.height, panel.altura_total)):
+                    for x in range(min(frame.width, panel.ancho_total)):
                         # Calcular el indice en la matriz del panel
                         matrix_index = y * panel.ancho_total + x
-                        
-                        # Verificar que el indice este dentro del rango
-                        if matrix_index < len(panel.matriz):
-                            # Obtener el color del pixel en el frame
-                            pixel_color = frame.getpixel((x, y))
-                            
-                            # Solo pintar si el color no es negro (0,0,0)
-                            if self.colourTuple(pixel_color) != 0:
-                                led_id = panel.matriz[matrix_index]
-                                self.LedStrip[led_id] = self.colourTuple(pixel_color)
-                                
-                                # Contar LEDs por panel
-                                panel_num = led_id // panel.total_leds_panel
-                                if panel_num < len(leds_por_panel):
-                                    leds_por_panel[panel_num] += 1
+
+                        # Obtener el color del pixel en el frame
+                        pixel_color = frame.getpixel((x, y))
+
+                        # Solo pintar si el color no es negro (0,0,0)
+                        if self.colourTuple(pixel_color) != 0:
+                            led_id = panel.matriz[matrix_index]
+                            self.LedStrip[led_id] = self.colourTuple(pixel_color)
+
+                            # Contar LEDs por panel
+                            panel_num = led_id // panel.total_leds_panel
+                            if panel_num < len(leds_por_panel):
+                                leds_por_panel[panel_num] += 1
 
                 self.LedStrip.show()
                 
                 # Log de LEDs encendidos por panel en el primer frame
                 if frame_index == 0:
-                    logger.info("Frame 0 - LEDs encendidos por panel: P0={0}, P1={1}, P2={2}, P3={3}".format(
-                        leds_por_panel[0], leds_por_panel[1], leds_por_panel[2], leds_por_panel[3]))
+                    logger.info("Frame 0 - LEDs encendidos por panel: {0}".format(
+                        ", ".join("P{0}={1}".format(n, c) for n, c in enumerate(leds_por_panel))))
                 
                 time.sleep(frame_duration)
 

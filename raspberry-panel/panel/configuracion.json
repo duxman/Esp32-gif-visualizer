@@ -9,5 +9,6 @@
     "primer_led": "LEFT",
     "posicion_vertical": "BOTTOM",
     "velocidad": 0.25,
-    "DEBUG": 0
+    "DEBUG": 0,
+    "horas_apagado": 5
 }

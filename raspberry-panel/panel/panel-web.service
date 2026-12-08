@@ -1,0 +1,25 @@
+# Unidad systemd de la página web del panel (WebServer.py, T-38).
+# Para qué: sirve la web en el puerto 8080 al encender la Pi y la relanza si cae.
+# Corre como panelweb, nunca como root (DA-16, SEG-12). Sin NoNewPrivileges:
+# la web necesita sudo para las dos órdenes de /etc/sudoers.d/panel-web.
+# UMask=0002 deja lo que crea la web editable por el grupo panelweb (DA-17).
+# Sin StandardOutput ni StandardError: la salida va al journal por defecto
+# (journalctl -u panel-web), acta del Cuestionador de T-26, objeción 1.
+# Se instala en /etc/systemd/system/ con install.sh (T-30).
+[Unit]
+Description=Panel Web Service
+After=network.target
+
+[Service]
+Type=simple
+User=panelweb
+Group=panelweb
+UMask=0002
+Environment=PANEL_CONFIG=/home/pi/panel-datos/configuracion.json
+WorkingDirectory=/home/pi/panel
+ExecStart=/home/pi/venv/bin/python3 /home/pi/panel/WebServer.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=multi-user.target

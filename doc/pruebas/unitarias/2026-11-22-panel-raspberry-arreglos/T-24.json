@@ -1,0 +1,91 @@
+{
+  "tarea": "T-24",
+  "documento": "doc/tareas/2026-11-22-panel-raspberry-arreglos.md",
+  "rojo": {
+    "fecha": "2026-12-06T10:15:48",
+    "orden": [
+      "f:/desarrollo/Esp32-gif-visualizer/raspberry-panel/.venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 1,
+    "revision": "hecha",
+    "pruebas": [
+      {
+        "ruta": "raspberry-panel/tests/conftest.py",
+        "sha256": "102dd148cd9f6910f4706aec00c832175182a96192821d41c877e0d97f104496"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_debug.py",
+        "sha256": "b55412436c2bfa30ef139090b855344a63d2b3928a54919f6d69460ee703ca62"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_frames.py",
+        "sha256": "3800b508344fc2498b13056253a19b7eba820c130cb9b628433705a1f3d0b4e5"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_matriz_pintado.py",
+        "sha256": "86f762359fa052d8d4da5c2f7d985bd3e496df66cf1172bcc19c33c67a8934a2"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_pancartas.py",
+        "sha256": "a76d7d38af924af747464d5d51d7e43b437dd85d7b9f0ada0060d09f5d63942a"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t15_log_unico.py",
+        "sha256": "5abd4edaf420614b0c42d93143f4fa61fe362c93d6af5dfec102748d9a4a9c47"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t16_excepciones_log.py",
+        "sha256": "4e3cb922d38f6b25e8c023eda9b8c321dd9352411c61c92b0159db1b07defce6"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t17_rgb_sobre_negro.py",
+        "sha256": "cc6d1996a894c19fc58fe3710ed8859f98f59174db3432bf5e61ed3a481dd473"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t18_gif_estatico.py",
+        "sha256": "98e85884f2162825a1c93f3be4a636474606033fd8990d4d4e6579a93b5ba6da"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t19_reducir_gif.py",
+        "sha256": "915e4656ef48807991e6e9313a2fea3b3ef3ff5ee7c50c4e265671c09adb6469"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t20_limites_pintado.py",
+        "sha256": "5fb3abed08e8ba3b137560a6081b65ab3dc66f4b9ef85d03d863c9e8d2ce7fe4"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t21_errores_carga.py",
+        "sha256": "5e98198fdd3296761126190f1c066092ce809fc1ddcf1c6f087dac08d17cbb0c"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t22_omitir_archivos_rotos.py",
+        "sha256": "35be7b39971305895da2f9c99d77140d5d5a6d0aa659e85d7595d819be674f14"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t23_esperar_sin_reproducir.py",
+        "sha256": "6d73d1abbe9012078d181beed2be1befc4eadf3b98417590be46419fcfaa11b2"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t24_numero_de_paneles.py",
+        "sha256": "20649fdd7a7a64dbd3416e2da141b6e3752c57a4911ef4631bd44f3ef214b882"
+      }
+    ],
+    "salida": "r panel\" in r.getMessage()]\n        assert len(linea) == 1\n        assert \"P0={0}\".format(LEDS_PANEL) in linea[0]\n        assert \"P1={0}\".format(LEDS_PANEL) in linea[0]\n>       assert \"P2=\" not in linea[0]\nE       AssertionError: assert 'P2=' not in 'Frame 0 - L..., P2=0, P3=0'\nE         \nE         'P2=' is contained here:\nE           , P1=432, P2=0, P3=0\nE         ?           +++\n\nraspberry-panel\\tests\\test_t24_numero_de_paneles.py:89: AssertionError\n------------------------------ Captured log call ------------------------------\nINFO     AnimationServer:AnimationServer.py:287 Iniciamos reproduccion con 1 frames\nINFO     AnimationServer:AnimationServer.py:288 Velocidad reproduccion 0.25\nINFO     AnimationServer:AnimationServer.py:289 Frame size: 48x18, Panel size: 48x18\nINFO     AnimationServer:AnimationServer.py:329 Frame 0 - LEDs encendidos por panel: P0=432, P1=432, P2=0, P3=0\n=========================== short test summary info ===========================\nFAILED raspberry-panel/tests/test_t24_numero_de_paneles.py::test_seis_paneles_cada_uno_se_enciende_2_s_con_su_color_ciclico\nFAILED raspberry-panel/tests/test_t24_numero_de_paneles.py::test_seis_paneles_el_nombre_en_el_log_usa_el_mismo_indice_que_el_color\nFAILED raspberry-panel/tests/test_t24_numero_de_paneles.py::test_seis_paneles_el_log_de_startanimation_da_los_leds_de_los_seis\nFAILED raspberry-panel/tests/test_t24_numero_de_paneles.py::test_dos_paneles_el_log_del_frame_0_lista_solo_p0_y_p1\n4 failed, 175 passed in 2.08s\n"
+  },
+  "verde": {
+    "fecha": "2026-12-06T10:16:56",
+    "orden": [
+      "f:/desarrollo/Esp32-gif-visualizer/raspberry-panel/.venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 0,
+    "pruebas_intactas": true
+  }
+}

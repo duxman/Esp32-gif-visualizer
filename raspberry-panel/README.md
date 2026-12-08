@@ -1,3 +1,3 @@
 # Panel LED de la Raspberry Pi
 
-**Versión:** 1.0.2 · **Fecha:** 2026-12-05
+**Versión:** 1.12.0 · **Fecha:** 2026-12-06

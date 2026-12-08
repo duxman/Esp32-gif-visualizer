@@ -66,81 +66,75 @@
     "semantic_hash": ""
   },
   "pruebas/funcionales/panel-raspberry-arreglos/run.py": {
-    "mtime": 1795429545.13734,
-    "seen": 1795456985.4121203,
-    "ast_hash": "fc0cc8d792c50b219af818f605a28b8d",
+    "mtime": 1796559134.8744278,
+    "seen": 1796666143.7746127,
+    "ast_hash": "5b327dee3824b063fb00a42980800d20",
     "semantic_hash": ""
   },
   "raspberry-panel/panel/Animation.py": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "a3152bbda7e489c01f8c92b2ba42723f",
+    "mtime": 1796666975.319512,
+    "seen": 1796747973.4582188,
+    "ast_hash": "a306dff8c2db7b4d9a7ec82df55b6669",
     "semantic_hash": ""
   },
   "raspberry-panel/panel/AnimationServer.py": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "2cb4bd0d33109fc0f4ca2f818e2b2c99",
+    "mtime": 1796666975.3655999,
+    "seen": 1796747973.4582188,
+    "ast_hash": "b658111f6a9706c0611805687b523d0a",
     "semantic_hash": ""
   },
   "raspberry-panel/panel/Config.py": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "f28352314b910f2f7ad6ef03258d536b",
+    "mtime": 1796559134.963822,
+    "seen": 1796666143.7746127,
+    "ast_hash": "ab98967ec0b4f93d15a268ec13084500",
     "semantic_hash": ""
   },
   "raspberry-panel/panel/LedMatrixAnimation.py": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "dfda013208e3f221132472cdd91356a0",
+    "mtime": 1796666975.402884,
+    "seen": 1796747973.4582188,
+    "ast_hash": "1cfdeacac8498499d5341a3d7071a901",
     "semantic_hash": ""
   },
   "raspberry-panel/panel/Panel.py": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "c6e60f20dd736600c69f46b541800e5f",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/panel/apagado.sh": {
-    "mtime": 1792266386.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "7ab9de93a615401e88705833fb95f8fe",
+    "mtime": 1795790118.628872,
+    "seen": 1796504347.0415964,
+    "ast_hash": "24d70b54048f50c1ffeeb4bb7dd2c500",
     "semantic_hash": ""
   },
   "raspberry-panel/panel/configuracion.json": {
-    "mtime": 1792266386.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "f724f4da7a8b82604ee60979fdb51db8",
+    "mtime": 1796558759.1872258,
+    "seen": 1796666143.7746127,
+    "ast_hash": "bf8397bcad754975cc70c3fc6e018b65",
     "semantic_hash": ""
   },
   "CLAUDE.md": {
-    "mtime": 1795361894.3716483,
-    "seen": 1795456985.4121203,
-    "ast_hash": "4e0673592351b6eba400cfdce7d49d6e",
+    "mtime": 1796666127.9966073,
+    "seen": 1796666143.7746127,
+    "ast_hash": "5c27369b226fcf2be8a6cfe52224e767",
     "semantic_hash": ""
   },
   "doc/ESTADO.md": {
-    "mtime": 1795456646.0874035,
-    "seen": 1795456985.4121203,
-    "ast_hash": "7068fd123159a3febcac763e31f89b25",
+    "mtime": 1796667217.6831305,
+    "seen": 1796747973.4582188,
+    "ast_hash": "23634ed69e2ecf2779b986c519606466",
     "semantic_hash": ""
   },
   "doc/analisis/2026-11-22-panel-raspberry-arreglos.md": {
-    "mtime": 1795367130.4126666,
-    "seen": 1795456985.4121203,
-    "ast_hash": "c2dbbbebb1fcdd0ec201fc8806779050",
+    "mtime": 1796508511.714499,
+    "seen": 1796666143.7746127,
+    "ast_hash": "78a620b4a54f692844d8ea26b51ddba0",
     "semantic_hash": ""
   },
   "doc/arquitectura/2026-11-22-panel-raspberry-arreglos.md": {
-    "mtime": 1795367243.6683424,
-    "seen": 1795456985.4121203,
-    "ast_hash": "c343315b4c0e79d431cd77d74a38a658",
+    "mtime": 1796540192.8989801,
+    "seen": 1796666143.7746127,
+    "ast_hash": "94a1500dcd4388cb33bdb8de7f99e43f",
     "semantic_hash": ""
   },
   "doc/decisiones-arquitectura.md": {
-    "mtime": 1795426348.3483617,
-    "seen": 1795456985.4121203,
-    "ast_hash": "0c6a6302bb17d4a2737d9ad07ffe762a",
+    "mtime": 1796666966.7266104,
+    "seen": 1796747973.4582188,
+    "ast_hash": "fd7db6bdd5ddd4aee3f8e4fab89adbe2",
     "semantic_hash": ""
   },
   "doc/diseno/esp32-gif-visualizer.md": {
@@ -168,21 +162,21 @@
     "semantic_hash": ""
   },
   "doc/pruebas/2026-11-23-panel-raspberry-arreglos/plan.md": {
-    "mtime": 1795429521.0084102,
-    "seen": 1795456985.4121203,
-    "ast_hash": "3ea2fa232e056e1589b263c1b5f9b8ec",
+    "mtime": 1796570966.6825974,
+    "seen": 1796666143.7746127,
+    "ast_hash": "13810c40169cdf0ff64c3ad60ceac042",
     "semantic_hash": ""
   },
   "doc/tareas/2026-11-22-panel-raspberry-arreglos.md": {
-    "mtime": 1795456645.9968736,
-    "seen": 1795456985.4121203,
-    "ast_hash": "464a41bd146b59b9ae1f05b9a0332d15",
+    "mtime": 1796590973.6422734,
+    "seen": 1796666143.7746127,
+    "ast_hash": "f708c59912c2f54a90680b18f0336245",
     "semantic_hash": ""
   },
   "doc/usuario/esp32-gif-visualizer.md": {
-    "mtime": 1795456629.9136033,
-    "seen": 1795456985.4121203,
-    "ast_hash": "9178b85f7c9fb6027ea62fbbdd70bd49",
+    "mtime": 1796505192.9477434,
+    "seen": 1796666143.7746127,
+    "ast_hash": "9fd5ede28e6acdcef53e14a95b58553e",
     "semantic_hash": ""
   },
   "esp32/README.md": {
@@ -713,78 +707,6 @@
     "ast_hash": "fd30e0634fb2248d3e5b9b864f52597e",
     "semantic_hash": ""
   },
-  "raspberry-panel/ficheros/banner1.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "d878ba35d24b240642b4a01a8367ffea",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner10.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "e8ccb58740200c483b26b06c603db562",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner11.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "eea601e79d7f79b8a18a392a1c7fb8be",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner12.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "36aeffc851efe46204fd12f49ac0f8ea",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner2.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "faa2175e00cec782f9ba56443dd332a0",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner3.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "eb92e5fa8049d9b2992816619e02aad9",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner4.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "e0b512c51cbca732dee06cce4d6da3f4",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner5.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "477b7e064f6d5efcc5c8b815aa683c51",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner6.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "a1daacb9637e3210b58d7b1d6179c784",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner7.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "f0fad58d47ad4c45286ce5c41158295d",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner8.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "06b58a3dd412274467872cea05e12802",
-    "semantic_hash": ""
-  },
-  "raspberry-panel/ficheros/banner9.png": {
-    "mtime": 1792266385.0,
-    "seen": 1795456985.4121203,
-    "ast_hash": "b05e9568cf3194bf61421509a51af7aa",
-    "semantic_hash": ""
-  },
   "raspberry-panel/ficheros/iconos/10_18px.png": {
     "mtime": 1792266385.0,
     "seen": 1795456985.4121203,
@@ -969,6 +891,792 @@
     "mtime": 1792266385.0,
     "seen": 1795456985.4121203,
     "ast_hash": "3263e00b41a6c66ce27b71ded4020ef4",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/resultados-2026-11-27-100213.json": {
+    "mtime": 1795770136.0207345,
+    "seen": 1796504347.0415964,
+    "ast_hash": "b6989ba5fd05323906008ff374a664e9",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/resultados-2026-11-27-100234.json": {
+    "mtime": 1795770158.6207905,
+    "seen": 1796504347.0415964,
+    "ast_hash": "34cbf0d4a20b39083f6ca77b8164c279",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/resultados-2026-12-05-204437.json": {
+    "mtime": 1796499951.161508,
+    "seen": 1796504347.0415964,
+    "ast_hash": "6792aed847c464c77287fc23ca0e3ea1",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-15.json": {
+    "mtime": 1795792129.8810961,
+    "seen": 1796504347.0415964,
+    "ast_hash": "15f25ea2ebdbefbf822d928548077386",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-16.json": {
+    "mtime": 1796499695.2440498,
+    "seen": 1796504347.0415964,
+    "ast_hash": "db7e473d6c1c1f06ada3d7c338d4f9bc",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/conftest.py": {
+    "mtime": 1795756666.0062344,
+    "seen": 1796504347.0415964,
+    "ast_hash": "cee7d85ea1cf75acfc6be1e2475ea3ec",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_caracterizacion_debug.py": {
+    "mtime": 1795756666.0299113,
+    "seen": 1796504347.0415964,
+    "ast_hash": "b2e777ff0a42a946ac6d08751fef37d1",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_caracterizacion_frames.py": {
+    "mtime": 1795756666.051442,
+    "seen": 1796504347.0415964,
+    "ast_hash": "3c2e3ef6489209a56e52c26d238074f6",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_caracterizacion_matriz_pintado.py": {
+    "mtime": 1795756666.072112,
+    "seen": 1796504347.0415964,
+    "ast_hash": "1fb1029b812bfc95e3e943a5cd413a7c",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_caracterizacion_pancartas.py": {
+    "mtime": 1796559135.0478227,
+    "seen": 1796666143.7746127,
+    "ast_hash": "c36f92d90b166f689718763cad1f09a0",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t15_log_unico.py": {
+    "mtime": 1795782306.683281,
+    "seen": 1796504347.0415964,
+    "ast_hash": "72c2d45a1e375e1e40e60bed2b90e52b",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t16_excepciones_log.py": {
+    "mtime": 1796559135.0746503,
+    "seen": 1796666143.7746127,
+    "ast_hash": "52f29743ad459742bd2253056ebb2e28",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-11-27-100213.md": {
+    "mtime": 1795770136.02174,
+    "seen": 1796504347.0415964,
+    "ast_hash": "720b949fd69196b2109fbf2a8a81a09b",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-11-27-100234.md": {
+    "mtime": 1795770164.5661314,
+    "seen": 1796504347.0415964,
+    "ast_hash": "2a3f200a7239cfdb1908383e123cabef",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-12-05-204437.md": {
+    "mtime": 1796504440.121733,
+    "seen": 1796666143.7746127,
+    "ast_hash": "ee0c13c4fa5330210940451113250e1b",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/CHANGELOG.md": {
+    "mtime": 1796590550.5806801,
+    "seen": 1796666143.7746127,
+    "ast_hash": "9c595e0b20feda5ea9b8c05489c9a54a",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/README.md": {
+    "mtime": 1796590549.0103595,
+    "seen": 1796666143.7746127,
+    "ast_hash": "5a9e6e85a03cc836d6c26a781e223d4e",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/requirements-dev.txt": {
+    "mtime": 1795770308.5731485,
+    "seen": 1796504347.0415964,
+    "ast_hash": "27979b1a9f938f92a0e421ff88550059",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/resultados-2026-12-05-215904.json": {
+    "mtime": 1796504418.728056,
+    "seen": 1796666143.7746127,
+    "ast_hash": "e7d3f9d15208dd040bcff17dbd28802b",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/resultados-2026-12-05-220331.json": {
+    "mtime": 1796504620.128043,
+    "seen": 1796666143.7746127,
+    "ast_hash": "a3a4c7965ef5a8fb328c8221fc3501e0",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/resultados-2026-12-05-220537.json": {
+    "mtime": 1796504746.517494,
+    "seen": 1796666143.7746127,
+    "ast_hash": "aa2c9bf7eb924335ec7a9b7cad92b4ab",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-17.json": {
+    "mtime": 1796541279.9817178,
+    "seen": 1796666143.7746127,
+    "ast_hash": "2fdb412e42c5f1b76b12113ed003d6da",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-18.json": {
+    "mtime": 1796544239.9276757,
+    "seen": 1796666143.7746127,
+    "ast_hash": "53f67dd6eea057877b31076cadd9775d",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-19.json": {
+    "mtime": 1796545131.2740173,
+    "seen": 1796666143.7746127,
+    "ast_hash": "c2454be2ab42862aa9d2f9ee2428e940",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-20.json": {
+    "mtime": 1796546265.7808623,
+    "seen": 1796666143.7746127,
+    "ast_hash": "83070637cd593743da409cc3e4276b84",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-21.json": {
+    "mtime": 1796547087.9922554,
+    "seen": 1796666143.7746127,
+    "ast_hash": "31a830e17dc96e59371c079f2f37b776",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-22.json": {
+    "mtime": 1796547579.758436,
+    "seen": 1796666143.7746127,
+    "ast_hash": "4935684922b7e98d0f4576c7420ab1a1",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-23.json": {
+    "mtime": 1796548349.0312097,
+    "seen": 1796666143.7746127,
+    "ast_hash": "8399d2dbaf97aafc4afd5eaefd81f574",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-24.json": {
+    "mtime": 1796548619.037956,
+    "seen": 1796666143.7746127,
+    "ast_hash": "eae6a5ee0ad728f1c97f71a1e960d75e",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-25.json": {
+    "mtime": 1796550332.8100076,
+    "seen": 1796666143.7746127,
+    "ast_hash": "107a19611cd016c18e5ec451d36c230d",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-35.json": {
+    "mtime": 1796558843.7409728,
+    "seen": 1796666143.7746127,
+    "ast_hash": "a9574a863a0c97937e51770611c376b3",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-37.json": {
+    "mtime": 1796562149.846503,
+    "seen": 1796666143.7746127,
+    "ast_hash": "b0c3fa46a0a2466d7cb487b904029296",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-38.json": {
+    "mtime": 1796563897.346632,
+    "seen": 1796666143.7746127,
+    "ast_hash": "eae5246db711bbf9cd8fb2839173ee65",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-39.json": {
+    "mtime": 1796565144.6374567,
+    "seen": 1796666143.7746127,
+    "ast_hash": "1bf9fcf77e08c5d4cad37bbc944337d4",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-40.json": {
+    "mtime": 1796577112.707575,
+    "seen": 1796666143.7746127,
+    "ast_hash": "f33ab726cc0571cb96f413dd2db42475",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-41.json": {
+    "mtime": 1796580129.2930756,
+    "seen": 1796666143.7746127,
+    "ast_hash": "d813b0a99a60157635934aafe3a05c91",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-42.json": {
+    "mtime": 1796581298.9936144,
+    "seen": 1796666143.7746127,
+    "ast_hash": "7d23dc65d2791da128a8d73fe9f63319",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-43.json": {
+    "mtime": 1796584013.4644983,
+    "seen": 1796666143.7746127,
+    "ast_hash": "06f09eaaf175f32c9e136b6b8c5a2e76",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-44.json": {
+    "mtime": 1796585189.0659301,
+    "seen": 1796666143.7746127,
+    "ast_hash": "acdffa46dd0f62822a0b55751c2f7c20",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/unitarias/2026-11-22-panel-raspberry-arreglos/T-46.json": {
+    "mtime": 1796590727.9597447,
+    "seen": 1796666143.7746127,
+    "ast_hash": "c5f2b09dd912f2a38c466d9c96974276",
+    "semantic_hash": ""
+  },
+  "pruebas/funcionales/t46-instalador-ejemplo/install.sh": {
+    "mtime": 1796589239.6984363,
+    "seen": 1796666143.7746127,
+    "ast_hash": "ab045534a3cad20041b8e3bfb460aba0",
+    "semantic_hash": ""
+  },
+  "pruebas/funcionales/t46-instalador-ejemplo/mutantes.py": {
+    "mtime": 1796589396.540216,
+    "seen": 1796666143.7746127,
+    "ast_hash": "41f02c734db585a3f7357e1e6f680415",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/install.sh": {
+    "mtime": 1796590379.963089,
+    "seen": 1796666143.7746127,
+    "ast_hash": "668e1909c5d622fb9947db9813e0e92e",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/panel/Shutdown.py": {
+    "mtime": 1796559135.0194125,
+    "seen": 1796666143.7746127,
+    "ast_hash": "c1d85c5754319fda3c7db94afeb9184a",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/panel/WebActions.py": {
+    "mtime": 1796582470.1881776,
+    "seen": 1796666143.7746127,
+    "ast_hash": "7a2f3435a091aedce20bc5dc921b1788",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/panel/WebServer.py": {
+    "mtime": 1796582441.0544171,
+    "seen": 1796666143.7746127,
+    "ast_hash": "f19918d82d1ebbb16655fbb7be279860",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/panel/web/app.js": {
+    "mtime": 1796588613.6573517,
+    "seen": 1796666143.7746127,
+    "ast_hash": "f012b98768ab3aec03708bc769799056",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/panel/web/estilo.css": {
+    "mtime": 1796586533.6556041,
+    "seen": 1796666143.7746127,
+    "ast_hash": "9c5809b6f06583e04e346e86194e2bb8",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t17_rgb_sobre_negro.py": {
+    "mtime": 1796559135.1011195,
+    "seen": 1796666143.7746127,
+    "ast_hash": "54123e9799614e62b51b41eea57475d2",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t18_gif_estatico.py": {
+    "mtime": 1796559135.1292763,
+    "seen": 1796666143.7746127,
+    "ast_hash": "02a0f915e70baf0e4057ef331f579794",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t19_reducir_gif.py": {
+    "mtime": 1796559135.15668,
+    "seen": 1796666143.7746127,
+    "ast_hash": "5c22be1e49a32950b4867dbd94f6f0c9",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t20_limites_pintado.py": {
+    "mtime": 1796559135.183229,
+    "seen": 1796666143.7746127,
+    "ast_hash": "c5957899c74a3ae64b4efbaa0936610d",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t21_errores_carga.py": {
+    "mtime": 1796559135.210261,
+    "seen": 1796666143.7746127,
+    "ast_hash": "f34c3a1f3b60cfbd59f732e6e0152e4c",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t22_omitir_archivos_rotos.py": {
+    "mtime": 1796559135.2376637,
+    "seen": 1796666143.7746127,
+    "ast_hash": "a2231544509ebd5eaec95e7864dcfbcc",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t23_esperar_sin_reproducir.py": {
+    "mtime": 1796559135.2645135,
+    "seen": 1796666143.7746127,
+    "ast_hash": "812a22209e748208bc20d4e29586348c",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t24_numero_de_paneles.py": {
+    "mtime": 1796559135.2935672,
+    "seen": 1796666143.7746127,
+    "ast_hash": "39d845c6bfb3eaf0a532061673196e89",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t25_configuracion_carpeta_codigo.py": {
+    "mtime": 1796559135.3219264,
+    "seen": 1796666143.7746127,
+    "ast_hash": "7308a2b2d98d7a33a9bdc6444c8d4e1c",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t35_apagado_por_plazo.py": {
+    "mtime": 1796559135.3501134,
+    "seen": 1796666143.7746127,
+    "ast_hash": "909c1c5849347a839cc886273675db8e",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t37_parada_sigterm.py": {
+    "mtime": 1796560141.0786667,
+    "seen": 1796666143.7746127,
+    "ast_hash": "53d6c04398a70774ceadfe2faff3bf87",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t38_servidor_web_borde.py": {
+    "mtime": 1796563425.4839742,
+    "seen": 1796666143.7746127,
+    "ast_hash": "bc88b441475a0f9d0c93d11c3105005f",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t39_gestion_imagenes.py": {
+    "mtime": 1796564321.6562295,
+    "seen": 1796666143.7746127,
+    "ast_hash": "ad8c07fa3b0c823af0299110977191c7",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t40_subir_imagenes.py": {
+    "mtime": 1796571585.0186965,
+    "seen": 1796666143.7746127,
+    "ast_hash": "5b07f4f934abd1c657f7d0ed26b29ec2",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t41_editar_configuracion.py": {
+    "mtime": 1796577627.8840609,
+    "seen": 1796666143.7746127,
+    "ast_hash": "c32d337eca5fa6f96112796134c9fba4",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t42_reiniciar_apagar.py": {
+    "mtime": 1796580509.9186716,
+    "seen": 1796666143.7746127,
+    "ast_hash": "31fbd95cc65d405144d37e81a69a2d0b",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t43_entregar_logs.py": {
+    "mtime": 1796581536.766495,
+    "seen": 1796666143.7746127,
+    "ast_hash": "4a2ef9a5f320d4f53d3b2d35443b36b4",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t44_pagina_imagenes.py": {
+    "mtime": 1796584203.3202405,
+    "seen": 1796666143.7746127,
+    "ast_hash": "ab1d5653099246154bc02414989948fc",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/tests/test_t46_instalador.py": {
+    "mtime": 1796589396.509011,
+    "seen": 1796666143.7746127,
+    "ast_hash": "88fbb466f83f952b5f03719fe3c138fc",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-12-05-215904.md": {
+    "mtime": 1796504434.647493,
+    "seen": 1796666143.7746127,
+    "ast_hash": "925bf167552262c8edec8a2080a4394b",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-12-05-220331.md": {
+    "mtime": 1796504764.4175296,
+    "seen": 1796666143.7746127,
+    "ast_hash": "7e7e99b39d58db3820ba82725ba18251",
+    "semantic_hash": ""
+  },
+  "doc/pruebas/2026-11-23-panel-raspberry-arreglos/informe-2026-12-05-220537.md": {
+    "mtime": 1796504755.8138218,
+    "seen": 1796666143.7746127,
+    "ast_hash": "dd2ddd317d6ab87b48242eebf1a0e5b6",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/panel/requirements.txt": {
+    "mtime": 1796558019.4691224,
+    "seen": 1796666143.7746127,
+    "ast_hash": "2b13bf28cc8505e1da3359945432df1b",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/panel/web/index.html": {
+    "mtime": 1796585578.1740324,
+    "seen": 1796666143.7746127,
+    "ast_hash": "887c3ef60dea7f3045b92c89262b695c",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner1.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "d878ba35d24b240642b4a01a8367ffea",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner10.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "e8ccb58740200c483b26b06c603db562",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner11.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "eea601e79d7f79b8a18a392a1c7fb8be",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner12.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "36aeffc851efe46204fd12f49ac0f8ea",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner2.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "faa2175e00cec782f9ba56443dd332a0",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner3.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "eb92e5fa8049d9b2992816619e02aad9",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner4.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "e0b512c51cbca732dee06cce4d6da3f4",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner5.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "477b7e064f6d5efcc5c8b815aa683c51",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner6.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "a1daacb9637e3210b58d7b1d6179c784",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner7.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "f0fad58d47ad4c45286ce5c41158295d",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner8.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "06b58a3dd412274467872cea05e12802",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/BANNERS/banner9.png": {
+    "mtime": 1792266385.0,
+    "seen": 1796666143.7746127,
+    "ast_hash": "b05e9568cf3194bf61421509a51af7aa",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner01.gif": {
+    "mtime": 1796507255.1289954,
+    "seen": 1796666143.7746127,
+    "ast_hash": "91655b68b538e58a88e4777a7f46237b",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner02.gif": {
+    "mtime": 1796507255.6662238,
+    "seen": 1796666143.7746127,
+    "ast_hash": "51703e56e570dbad4159cceacc71b2e8",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner03.gif": {
+    "mtime": 1796507256.2396302,
+    "seen": 1796666143.7746127,
+    "ast_hash": "b0fca93c0cf573fc30f2604554939c8f",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner04.gif": {
+    "mtime": 1796507256.5780375,
+    "seen": 1796666143.7746127,
+    "ast_hash": "111a8d3cd6fcc4cf9d76593c22cf802e",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner05.gif": {
+    "mtime": 1796507256.9432533,
+    "seen": 1796666143.7746127,
+    "ast_hash": "db2dc291bdbbe49694718f2a48ea0b18",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner06.gif": {
+    "mtime": 1796507257.5014594,
+    "seen": 1796666143.7746127,
+    "ast_hash": "96da2b2f91fe6a49d4b94a8d909aa787",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner07.gif": {
+    "mtime": 1796507257.833053,
+    "seen": 1796666143.7746127,
+    "ast_hash": "bed0b1ac1583d86d80ac2fa0212c649d",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner08.gif": {
+    "mtime": 1796507258.2618446,
+    "seen": 1796666143.7746127,
+    "ast_hash": "6304189d7c4ac1a50eaca08249af2c39",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner09.gif": {
+    "mtime": 1796507258.8359916,
+    "seen": 1796666143.7746127,
+    "ast_hash": "7dcbbf59ff5840471fa992cfeb11e1c8",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner10.gif": {
+    "mtime": 1796507259.3316133,
+    "seen": 1796666143.7746127,
+    "ast_hash": "cf461fdf1dbfb2b1671b3a4fcf7c8658",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner11.gif": {
+    "mtime": 1796507259.7045596,
+    "seen": 1796666143.7746127,
+    "ast_hash": "e2ba4d3c232219b98f4ba570177cbd3a",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/banner12.gif": {
+    "mtime": 1796507260.0722084,
+    "seen": 1796666143.7746127,
+    "ast_hash": "9048766c02255716e229c5bae912cff2",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/navidad_arbol_estrella_nieve.gif": {
+    "mtime": 1796507251.991051,
+    "seen": 1796666143.7746127,
+    "ast_hash": "060242476f4beadbb8531911af790295",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/navidad_arbol_parpadeo.gif": {
+    "mtime": 1796507260.4483702,
+    "seen": 1796666143.7746127,
+    "ast_hash": "12bba0fc6985d324087f00956651f4d4",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/navidad_luces.gif": {
+    "mtime": 1796507260.9080603,
+    "seen": 1796666143.7746127,
+    "ast_hash": "9b52304e398534473bebf0eab1b3625b",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/navidad_muneco_fuegos.gif": {
+    "mtime": 1796507252.2365007,
+    "seen": 1796666143.7746127,
+    "ast_hash": "57520de9e11d9dc6b184cefe20cc7e7e",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/navidad_nieve.gif": {
+    "mtime": 1796507260.671158,
+    "seen": 1796666143.7746127,
+    "ast_hash": "220e2935e721a207c35bed56908a17da",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/navidad_santa_fuegos.gif": {
+    "mtime": 1796507252.4972446,
+    "seen": 1796666143.7746127,
+    "ast_hash": "aaea7fc6bc0b79472316df91471c59d4",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/navidad_scroll_brindis.gif": {
+    "mtime": 1796507260.2158706,
+    "seen": 1796666143.7746127,
+    "ast_hash": "69887fa14d214db9d4b6c41d94ed6bbf",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/navidad_scroll_feliz.gif": {
+    "mtime": 1796507259.9741976,
+    "seen": 1796666143.7746127,
+    "ast_hash": "19931842b5669c624f415703fe7f1ee4",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/nuevo01.gif": {
+    "mtime": 1796507260.429034,
+    "seen": 1796666143.7746127,
+    "ast_hash": "3cbff07ecbe34506d7664b2a3f429499",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/nuevo02.gif": {
+    "mtime": 1796507261.2192106,
+    "seen": 1796666143.7746127,
+    "ast_hash": "f9b41b2bffe222746402042295dc7802",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/nuevo03.gif": {
+    "mtime": 1796507261.8225617,
+    "seen": 1796666143.7746127,
+    "ast_hash": "e9046566b812caf67c53c3af1051c9ad",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/nuevo04.gif": {
+    "mtime": 1796507262.4025,
+    "seen": 1796666143.7746127,
+    "ast_hash": "85b9d06f29927d7dbc0bac4ccfd53177",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/nuevo05.gif": {
+    "mtime": 1796507263.0513327,
+    "seen": 1796666143.7746127,
+    "ast_hash": "63ffa05466636468488c23d4f185eb72",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/nuevo06.gif": {
+    "mtime": 1796507263.447348,
+    "seen": 1796666143.7746127,
+    "ast_hash": "8428af9ca018450a5a3e6173d72d6ee1",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/nuevo07.gif": {
+    "mtime": 1796507264.0382824,
+    "seen": 1796666143.7746127,
+    "ast_hash": "ea5e40c0ef56bb519b3715252788cbb6",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/nuevo08.gif": {
+    "mtime": 1796507264.260501,
+    "seen": 1796666143.7746127,
+    "ast_hash": "005f966e2efcf7cd75f4401b80d759e3",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert01.gif": {
+    "mtime": 1796507244.2394898,
+    "seen": 1796666143.7746127,
+    "ast_hash": "62b7b684fa990606f37fda6f0fb50736",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert02.gif": {
+    "mtime": 1796507244.4722629,
+    "seen": 1796666143.7746127,
+    "ast_hash": "cdbe2c64c7558f5f473555fdd8967741",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert03.gif": {
+    "mtime": 1796507244.7170382,
+    "seen": 1796666143.7746127,
+    "ast_hash": "1b72957fafa7374161872b423135e3c2",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert04.gif": {
+    "mtime": 1796507244.9526093,
+    "seen": 1796666143.7746127,
+    "ast_hash": "dc9aa39e6c9046e7ffd208ad260d49bd",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert05.gif": {
+    "mtime": 1796507245.1942923,
+    "seen": 1796666143.7746127,
+    "ast_hash": "2304cadf1197bd06a656e9c642ed9d52",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert06.gif": {
+    "mtime": 1796507245.5232246,
+    "seen": 1796666143.7746127,
+    "ast_hash": "ddfc9c42772564529381a1f6ad3c90c1",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert07.gif": {
+    "mtime": 1796507245.963796,
+    "seen": 1796666143.7746127,
+    "ast_hash": "85d400b3277b0e7d069a790980629f1f",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert08.gif": {
+    "mtime": 1796507246.36531,
+    "seen": 1796666143.7746127,
+    "ast_hash": "a97b194fc401898ba4a8b3044eace162",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert09.gif": {
+    "mtime": 1796507246.7222998,
+    "seen": 1796666143.7746127,
+    "ast_hash": "b4af55f8244409054f991ee7437b46ef",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert10.gif": {
+    "mtime": 1796507247.0387385,
+    "seen": 1796666143.7746127,
+    "ast_hash": "5e1cd1ca4c4a21ad184dac54e34e2273",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert11.gif": {
+    "mtime": 1796507247.504845,
+    "seen": 1796666143.7746127,
+    "ast_hash": "af67ce31a2e127d25de2705277a29e06",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert12.gif": {
+    "mtime": 1796507247.8508291,
+    "seen": 1796666143.7746127,
+    "ast_hash": "604d093ddb48f97695c1a5bc409464e5",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert13.gif": {
+    "mtime": 1796507248.228095,
+    "seen": 1796666143.7746127,
+    "ast_hash": "4a7c438390909d57f1b7b6e3716f5092",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert14.gif": {
+    "mtime": 1796507248.585383,
+    "seen": 1796666143.7746127,
+    "ast_hash": "3595cc5097789462a3937c52c56ac796",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert15.gif": {
+    "mtime": 1796507248.8103397,
+    "seen": 1796666143.7746127,
+    "ast_hash": "4f0219efbd04c8240d3c71397073aba6",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert16.gif": {
+    "mtime": 1796507249.1478803,
+    "seen": 1796666143.7746127,
+    "ast_hash": "7de3981ea7e54c95bff1da902d05b431",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert17.gif": {
+    "mtime": 1796507249.406464,
+    "seen": 1796666143.7746127,
+    "ast_hash": "1417a3c0c1606460c983f8b78e4ce21b",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert18.gif": {
+    "mtime": 1796507249.7466855,
+    "seen": 1796666143.7746127,
+    "ast_hash": "15a8f916ae51862fd14d2393cd8cd9df",
+    "semantic_hash": ""
+  },
+  "raspberry-panel/ficheros/vert19.gif": {
+    "mtime": 1796507249.965306,
+    "seen": 1796666143.7746127,
+    "ast_hash": "99a72ee41d2d0ef8c851bdee3a69be63",
     "semantic_hash": ""
   }
 }

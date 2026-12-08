@@ -559,4 +559,144 @@ Intentos de refutación: (1) los loggers que existen antes de `dictConfig` (RG-1
 | 1 | Importante | El verde registrado era anterior al estampado de cabeceras y al cambio de `__version__` | Repetir `tools/tdd.py verde` sobre el árbol final | Aceptada: verde repetido sobre el árbol final, con las mismas pruebas del rojo intactas | resuelta | Aplicada |
 | 2 | Menor | La «Ejecución» de T-15 estaba vacía y la deuda documental solo constaba en el chat | Rellenar «Ejecución» con los cambios, el verde, el Grep del criterio 5, la versión y los 9 errores previos | Aceptada: «Ejecución» rellenada y deuda anotada en esta entrada | resuelta | Aplicada |
 
-Descartadas por falta de solución: ninguna. Riesgos aceptados: los mensajes de importación previos a la configuración (RG-2). Sin verificar: que las librerías de hardware de la Pi no registren en INFO. Veredicto: se sostiene; las dos condiciones se cumplieron.
+Descartadas por falta de solución: ninguna. Riesgos aceptados: los mensajes de importación previos a la configuración (RG-2). Sin verificar: que las librerías de hardware de la Pi no registren en INFO.
+
+Veredicto: se sostiene; las dos condiciones se cumplieron.
+
+Decide: el usuario. (Línea fija del formato vigente, añadida el 2026-12-07 al adaptar el acta; el acta original no la traía. El resto del texto no cambia: «Veredicto» solo pasa a su propia línea.)
+
+## 2026-12-05 · Arquitectura de la ampliación del panel: instalador, apagado por la aplicación y web de gestión
+
+**Estado:** aprobada por el usuario el 2026-12-05 («sí a las cuatro y apruebo la arquitectura»).
+**Nivel:** relevante.
+**Propuesto por:** el Ingeniero de diseño, tras dos rondas con el Cuestionador técnico.
+**Documento:** `doc/arquitectura/2026-11-22-panel-raspberry-arreglos.md` (DA-16 a DA-23; C-9 a C-13).
+**Análisis:** `doc/analisis/2026-11-22-panel-raspberry-arreglos.md` (RF-20 a RF-27, aprobado el 2026-12-05).
+
+**Relación con decisiones anteriores:**
+- **Sustituye a DA-11** (entrada del 2026-11-22): el panel corre como `root` (PA-9) y no hay `apagado.sh` ni `apagado.service`. Ahora el panel apaga la Pi por su cuenta (RF-21).
+- DA-15 se mantiene. Los archivos que cubre pasan a ser `install.sh`, `panel.service` y `panel-web.service`.
+- DA-10 se mantiene. Se le añade `Config.config_path()`, que lee la variable de entorno `PANEL_CONFIG`.
+- El resto de DA-1 a DA-15 no cambia.
+
+### Bloque de cierre
+
+- **Decisión:**
+  - **DA-16, unidades y sudo:**
+    - `panel.service` lleva `User=root` y `PANEL_CONFIG`.
+    - Nueva unidad `panel-web.service`, con `User=panelweb` y `UMask=0002`.
+    - `/etc/sudoers.d/panel-web` admite solo dos órdenes: `systemctl restart panel.service` y `shutdown -h now`, con rutas absolutas.
+    - No hay unidad de apagado.
+  - **DA-17, código y datos separados en la Pi:**
+    - El código va en `/home/pi/panel`, de `pi` y solo de lectura para la web.
+    - `/home/pi/panel-datos` (configuración y `web.log`) y `/home/pi/ficheros` son de `pi:panelweb`, con modo 2775.
+    - `pi` entra en el grupo `panelweb`.
+    - La ruta de la configuración llega por `PANEL_CONFIG`. Sin la variable, se usa la carpeta del código, como en el PC.
+  - **DA-18, apagado:** `Shutdown.py` calcula el plazo con `/proc/uptime` y lo programa con un `threading.Timer` demonio, justo después de leer la configuración. No apaga en simulación ni con DEBUG. Si la orden falla, registra un ERROR y no reintenta.
+  - **DA-19, parada con SIGTERM:** el manejador lanza `PanelStop`, que deriva de `BaseException`. `main()` la captura, apaga la tira y sale con 0, sin ERROR.
+  - **DA-20, servidor web (`WebServer.py`):**
+    - Usa `ThreadingHTTPServer` de la biblioteca estándar, solo IPv4 y en el puerto 8080.
+    - Borde propio: IP de la red local, `Host` válido, `Origin` y testigo anti-CSRF en cabecera, `Content-Length` obligatorio y 6 MB como máximo.
+    - Pone CSP, `nosniff` y `no-store` en todas las respuestas, también en las propias de `http.server`.
+    - Escribe `web.log` con la rotación de RN-7.
+  - **DA-21, página:** HTML, CSS y JavaScript sin librerías.
+    - Construye la página solo con `textContent`.
+    - Sube el archivo tal cual, sin `multipart`.
+    - Comprueba el tamaño antes de subir.
+    - Pide `confirm()` antes de cada acción y avisa si el plazo ya venció.
+  - **DA-22, reglas de la web (`WebActions.py`):**
+    - Un único candado para validar y escribir.
+    - Las imágenes se validan con Pillow (comprobando la caja de cada frame del GIF) y con `Animation`, en un proceso sin privilegios.
+    - Se publican con `os.link` y la configuración con `os.replace`, siempre con modo 0664.
+    - `/api/estado` no expone `directorio`, `DEBUG` ni rutas.
+  - **DA-23, `install.sh`:**
+    - Bash con un nombre para cada paso y un `trap` que dice cuál falló.
+    - No se puede lanzar como root.
+    - Se puede repetir: conserva la configuración, los logs y las imágenes.
+    - El último paso es reiniciar los servicios.
+- **Motivo:** el usuario pidió «lo más simple y con menos dependencias». Es la única combinación revisada que cumple a la vez:
+  - SEG-12: la web nunca corre como root ni como `pi`, y no puede escribir nada que ejecute root.
+  - AC-10: la web sigue viva aunque el panel caiga.
+  - 0 dependencias nuevas.
+- **Impacto:**
+  - Módulos nuevos: `Shutdown.py`, `WebServer.py` y `WebActions.py`.
+  - Archivos nuevos: `web/` (3 archivos estáticos), `panel-web.service` y `install.sh`.
+  - Cambian `LedMatrixAnimation.py`, `Config.py`, `panel.service` y `configuracion.json` (añade `"horas_apagado": 5`).
+  - Se elimina `apagado.sh` (autorizado, PA-11).
+  - La versión sube MINOR.
+  - Hay que refasear F5: T-26 y T-27 cambian o desaparecen; T-29 y T-30 se ajustan.
+- **Archivos o módulos:** los anteriores. No se tocan `colourTuple`, la creación del NeoPixel ni las capturas de `KeyboardInterrupt` y `SystemExit` de `startAnimation` y `testPanels` (RS-2).
+- **Documentación:** el documento de arquitectura (`aprobado`) y esta entrada. El README, el CHANGELOG y el manual llegarán en sus tareas.
+- **Grafo:** existe `graphify-out/`; se actualiza al cerrar cada fase.
+- **Riesgos y seguimiento:**
+  - RG-17 a RG-29 del documento.
+  - El pico de memoria de una validación se mide en la Pi como memoria residente, con un máximo de 150 MB (RG-29).
+  - DA-19 va después de T-21 (RG-25).
+  - Siguiente paso: refaseo de F5.
+
+### Decisiones del usuario (2026-12-05)
+
+- **PQ-8:** la configuración y `web.log` van en `/home/pi/panel-datos` en la Pi, no junto al código. Sustituye a lo que decían RF-12 y SEG-8 sobre su ubicación.
+- **PQ-9:** si `/home/pi` tiene permisos 0700, `install.sh` le da a otros usuarios solo el permiso de paso (`chmod o+x /home/pi`).
+- **PQ-10:** se acepta `http.server` de la biblioteca estándar, con las defensas de DA-20, aunque su documentación no lo recomienda para producción.
+- **PQ-11:** `directorio` y `DEBUG` ni se ven ni se editan en la web. Queda pendiente que el Analista ajuste el texto de RN-19.
+
+### Alternativas descartadas
+
+- **ALT-5, la web dentro del proceso del panel:** correría como root y caería con el panel.
+- **ALT-6, Flask con Waitress, o Bottle:** añade dependencias y no trae el borde que hace falta aquí.
+- **ALT-7, formularios sin JavaScript:** sin `cgi` en Python 3.13, habría que analizar `multipart` a mano, y aumenta lo que hay que escapar.
+- **ALT-8, `shutdown +m` del sistema:** el apagado sigue programado aunque se pare el panel, y `/run/nologin` bloquea el SSH los últimos 5 minutos.
+- **ALT-9, configuración y log junto al código, con la carpeta escribible por la web:** la web podría hacer que root ejecutara código suyo.
+- **En DA-16:** polkit; unidades `.path`, que no devuelven el error que pide RF-26; y `NoNewPrivileges`, incompatible con sudo.
+- **En DA-17:** un enlace simbólico a la configuración, y la ruta como argumento.
+
+### Acta de cuestionamiento · 2026-12-05 · Ampliación, rondas 1 y 2
+
+Decisión cuestionada: DA-16 a DA-23 y C-9 a C-13.
+
+Mejor argumento a favor: es la única combinación que cumple SEG-12 y AC-10 sin dependencias. Además, el proceso root solo decodifica imágenes que antes ha decodificado sin privilegios la web, con el mismo código.
+
+Intentos de refutación: todos resisten.
+- ALT-5, la web dentro del panel.
+- Unidades `.path`.
+- Servidor de un solo hilo.
+- CSRF y DNS rebinding.
+- Escalada de privilegios por rutas escribibles.
+- ALT-8.
+- Un diccionario de log compartido entre el panel y la web.
+- Límite de conexiones.
+- Memoria de una validación.
+- `PanelStop`.
+
+| # | Gravedad | Objeción | Solución propuesta | Réplica | Estado | Decisión sobre la solución |
+|---|---|---|---|---|---|---|
+| 1 | Importante | `mkstemp` crea con 0600: `install.sh` no puede repetirse tras guardar desde la web | `fchmod` 0664, `UMask=0002` y `pi` en el grupo `panelweb` | Aceptada | resuelta | Aplicada (DA-16, DA-17, DA-22, DA-23) |
+| 2 | Importante | El 413 sin leer el cuerpo llega al navegador como un error de red | `app.js` comprueba el tamaño antes de enviar | Aceptada | resuelta | Aplicada (DA-21) |
+| 3 | Menor | `/api/estado` expone claves ocultas y rutas | Solo las 10 claves de RN-19 y errores por tipo | Aceptada | resuelta | Aplicada (DA-22); RN-19 confirmada en PQ-11 |
+| 4 | Menor | Las respuestas propias de `http.server` salen sin cabeceras y sin registro | `end_headers` y `log_message` | Aceptada | resuelta | Aplicada (DA-20) |
+| 5 | Menor | El aviso de plazo vencido va desfasado tras guardar las horas | Pedir el estado antes del `confirm()` y devolver `vencido` en el PUT | Aceptada | resuelta | Aplicada (DA-21, DA-22) |
+| 6 | Importante | Un frame de GIF mayor que la pantalla lógica no lo rechaza ninguna regla | Comprobar la caja de cada frame antes de decodificarlo | Aceptada | resuelta | Aplicada (DA-22, RG-29) |
+| 7 | Importante | `tracemalloc` no ve la memoria que Pillow reserva en C | Medir en la Pi la memoria residente, con un máximo de 150 MB | Aceptada | resuelta | Aplicada (RG-29) |
+| 8 | Menor | El modo 0664 no se puede probar en Windows | Un doble de `os.fchmod` en el PC y UAT-20 en la Pi | Aceptada | resuelta | Aplicada (RG-26) |
+| 9 | Menor | La lectura de RN-19 («Ni se editan») no está confirmada | Preguntar al usuario | Aceptada | resuelta | El usuario la acepta (PQ-11) |
+| 10 | Menor | `usermod -aG` solo vale en sesiones nuevas | Avisar en `install.sh` y en el README | Aceptada | resuelta | Aplicada (DA-23) |
+
+Descartadas por falta de solución: ninguna.
+
+Riesgos aceptados:
+- Web sin contraseña (RI-14).
+- Sin límite de peticiones (SEG-11, RG-18).
+- El panel, como root, decodifica imágenes subidas (RI-16).
+- `http.server` (RG-17, PQ-10).
+
+Sin verificar:
+- Que Pillow 12.0.0 rellene `tile` y `size` antes de decodificar.
+- Que un 413 cortado llegue a los navegadores móviles como error de red.
+- Que sudo NOPASSWD funcione para un usuario de sistema lanzado desde systemd.
+- Los permisos reales de `/home/pi`.
+- El recorrido de `send_error` en Python 3.13.5.
+
+Veredicto: se sostiene. Las 10 objeciones están resueltas. Actas completas en `.agentes/registro/actas/`.
+
+Decide: el usuario. (Línea fija del formato vigente, añadida el 2026-12-07 al adaptar el acta; el acta original no la traía. Del resto solo cambia la puntuación de «Intentos de refutación, todos resisten:», que pasa a «Intentos de refutación: todos resisten.»)

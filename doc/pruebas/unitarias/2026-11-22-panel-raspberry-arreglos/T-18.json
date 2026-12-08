@@ -1,0 +1,66 @@
+{
+  "tarea": "T-18",
+  "documento": "doc/tareas/2026-11-22-panel-raspberry-arreglos.md",
+  "rojo": {
+    "fecha": "2026-12-06T09:03:23",
+    "orden": [
+      "F:/desarrollo/Esp32-gif-visualizer/raspberry-panel/.venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests"
+    ],
+    "codigo": 1,
+    "revision": "hecha",
+    "pruebas": [
+      {
+        "ruta": "raspberry-panel/tests/conftest.py",
+        "sha256": "102dd148cd9f6910f4706aec00c832175182a96192821d41c877e0d97f104496"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_debug.py",
+        "sha256": "b55412436c2bfa30ef139090b855344a63d2b3928a54919f6d69460ee703ca62"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_frames.py",
+        "sha256": "3800b508344fc2498b13056253a19b7eba820c130cb9b628433705a1f3d0b4e5"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_matriz_pintado.py",
+        "sha256": "86f762359fa052d8d4da5c2f7d985bd3e496df66cf1172bcc19c33c67a8934a2"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_pancartas.py",
+        "sha256": "a76d7d38af924af747464d5d51d7e43b437dd85d7b9f0ada0060d09f5d63942a"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t15_log_unico.py",
+        "sha256": "5abd4edaf420614b0c42d93143f4fa61fe362c93d6af5dfec102748d9a4a9c47"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t16_excepciones_log.py",
+        "sha256": "4e3cb922d38f6b25e8c023eda9b8c321dd9352411c61c92b0159db1b07defce6"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t17_rgb_sobre_negro.py",
+        "sha256": "cc6d1996a894c19fc58fe3710ed8859f98f59174db3432bf5e61ed3a481dd473"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t18_gif_estatico.py",
+        "sha256": "98e85884f2162825a1c93f3be4a636474606033fd8990d4d4e6579a93b5ba6da"
+      }
+    ],
+    "salida": "e_se_pinta_arriba_a_la_izquierda(tmp_path, servidor_con_tira, pausas):\n        ruta = tmp_path / \"pequeno.gif\"\n        # Fondo transparente: el índice 0 (verde) es un color real si no lo es.\n        _gif_un_frame(ruta, (10, 5), transparente=True)\n    \n        animacion = _animacion(ruta)\n        servidor, panel, tira = servidor_con_tira()\n        servidor.startAnimation(animacion, panel)\n    \n>       assert len(tira.mostrados) == 1\nE       assert 0 == 1\nE        +  where 0 = len([])\nE        +    where [] = <conftest.TiraSimulada object at 0x0000016DDF02E5F0>.mostrados\n\nraspberry-panel\\tests\\test_t18_gif_estatico.py:91: AssertionError\n=========================== short test summary info ===========================\nFAILED raspberry-panel/tests/test_t18_gif_estatico.py::test_gif_de_un_frame_que_cabe_genera_un_frame_estatico_rgb[tamano0]\nFAILED raspberry-panel/tests/test_t18_gif_estatico.py::test_gif_de_un_frame_que_cabe_genera_un_frame_estatico_rgb[tamano1]\nFAILED raspberry-panel/tests/test_t18_gif_estatico.py::test_gif_de_un_frame_que_cabe_genera_un_frame_estatico_rgb[tamano2]\nFAILED raspberry-panel/tests/test_t18_gif_estatico.py::test_gif_de_un_frame_con_transparencia_deja_el_led_apagado\nFAILED raspberry-panel/tests/test_t18_gif_estatico.py::test_generar_frames_dos_veces_da_el_mismo_resultado\nFAILED raspberry-panel/tests/test_t18_gif_estatico.py::test_gif_de_un_frame_se_pinta_arriba_a_la_izquierda\n======================== 6 failed, 88 passed in 1.65s =========================\n"
+  },
+  "verde": {
+    "fecha": "2026-12-06T09:03:57",
+    "orden": [
+      "f:/desarrollo/Esp32-gif-visualizer/raspberry-panel/.venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 0,
+    "pruebas_intactas": true
+  }
+}

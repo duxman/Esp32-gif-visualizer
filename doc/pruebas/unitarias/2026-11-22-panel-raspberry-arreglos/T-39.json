@@ -1,0 +1,111 @@
+{
+  "tarea": "T-39",
+  "documento": "doc/tareas/2026-11-22-panel-raspberry-arreglos.md",
+  "rojo": {
+    "fecha": "2026-12-06T14:41:53",
+    "orden": [
+      "f:/desarrollo/Esp32-gif-visualizer/raspberry-panel/.venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 1,
+    "revision": "hecha",
+    "pruebas": [
+      {
+        "ruta": "raspberry-panel/tests/conftest.py",
+        "sha256": "102dd148cd9f6910f4706aec00c832175182a96192821d41c877e0d97f104496"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_debug.py",
+        "sha256": "b55412436c2bfa30ef139090b855344a63d2b3928a54919f6d69460ee703ca62"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_frames.py",
+        "sha256": "3800b508344fc2498b13056253a19b7eba820c130cb9b628433705a1f3d0b4e5"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_matriz_pintado.py",
+        "sha256": "86f762359fa052d8d4da5c2f7d985bd3e496df66cf1172bcc19c33c67a8934a2"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_caracterizacion_pancartas.py",
+        "sha256": "5fe1988b59fdf6c43955bd758b55204f5c1ce94cb4a981c1852abf1d82fc5ba5"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t15_log_unico.py",
+        "sha256": "5abd4edaf420614b0c42d93143f4fa61fe362c93d6af5dfec102748d9a4a9c47"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t16_excepciones_log.py",
+        "sha256": "8268e86d595dfeacacdfdaf5a1be2fb1cf125007c47d13fef0f483b1db1183cd"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t17_rgb_sobre_negro.py",
+        "sha256": "3627c3931df2cde9e2c51fda34a5cd0a85e750122707c0710560eefafe66b638"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t18_gif_estatico.py",
+        "sha256": "dbf3211da7262c6eb07261e761761b3724bb30547cfc4c19208620ce765d1ecf"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t19_reducir_gif.py",
+        "sha256": "7407dcd4d5c5f68b3ddae6129ff928435d18d127ced9804f35a2bc8ef1b0d479"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t20_limites_pintado.py",
+        "sha256": "f8d9a34b0a4af3bc6af049d787cf90b457b95aa6df1223c0669124961fedb834"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t21_errores_carga.py",
+        "sha256": "66cb06c1d79bc83b192ce1c21415b670a98d69847babc3c5c266449a6ce726b7"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t22_omitir_archivos_rotos.py",
+        "sha256": "874478909234c8bdead2ee432073f39dfbff0c397e1dbefdb9b61bebd810c3a9"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t23_esperar_sin_reproducir.py",
+        "sha256": "6a24a496e976029adda75adc2bee23a8c60b4dc9e97155eb7175aa8349e8f576"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t24_numero_de_paneles.py",
+        "sha256": "8074e439726809badeec64c91348ca71cae09e91c52564ff6b324500450d68c7"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t25_configuracion_carpeta_codigo.py",
+        "sha256": "450a05795945bb34152b956dedc108b22cfb1c0d859b51e1f4c0ec98c9f84a33"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t35_apagado_por_plazo.py",
+        "sha256": "7056fda2c6ea2d5aaa5bde805aa010bc439943b48eebfe21eefcf759a2eddba5"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t37_parada_sigterm.py",
+        "sha256": "991ce7c8f06bc04b7371d0f93684be5f1ac2362324fe7fc66f68471c1cba7607"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t38_servidor_web_borde.py",
+        "sha256": "5fb637c2fe9e8894ae367c974262a500d7510d8b186c09a8501a2b3b96976f4a"
+      },
+      {
+        "ruta": "raspberry-panel/tests/test_t39_gestion_imagenes.py",
+        "sha256": "4a7aa77f22da936a463fe9adea0d3ffeb3b6d8a6ac5038497c42b2cb4223ff2c"
+      }
+    ],
+    "salida": "503_con_el_motivo_sin_ruta_y_no_crea_nada[DELETE-/api/imagenes/a.png]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_un_archivo_en_lugar_de_la_carpeta_da_503_de_carpeta_inexistente[GET-/api/imagenes]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_un_archivo_en_lugar_de_la_carpeta_da_503_de_carpeta_inexistente[GET-/api/imagenes/a.png]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_un_archivo_en_lugar_de_la_carpeta_da_503_de_carpeta_inexistente[DELETE-/api/imagenes/a.png]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_la_carpeta_por_defecto_inexistente_da_503_y_avisa[GET-/api/imagenes]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_la_carpeta_por_defecto_inexistente_da_503_y_avisa[GET-/api/imagenes/a.png]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_la_carpeta_por_defecto_inexistente_da_503_y_avisa[DELETE-/api/imagenes/a.png]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_un_permission_error_en_la_carpeta_da_503_de_sin_permiso[GET-/api/imagenes]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_un_permission_error_en_la_carpeta_da_503_de_sin_permiso[GET-/api/imagenes/a.png]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_un_permission_error_en_la_carpeta_da_503_de_sin_permiso[DELETE-/api/imagenes/a.png]\nERROR raspberry-panel/tests/test_t39_gestion_imagenes.py::test_tras_un_503_el_servidor_sigue_atendiendo\n487 passed, 190 errors in 20.67s\n"
+  },
+  "verde": {
+    "fecha": "2026-12-06T14:51:43",
+    "orden": [
+      "f:/desarrollo/Esp32-gif-visualizer/raspberry-panel/.venv/Scripts/python.exe",
+      "-m",
+      "pytest",
+      "raspberry-panel/tests",
+      "-q"
+    ],
+    "codigo": 0,
+    "pruebas_intactas": true
+  }
+}

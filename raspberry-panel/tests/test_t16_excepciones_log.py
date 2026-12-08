@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
-# Versión: 1.1.0
-# Última modificación: 2026-12-05 20:35 +01:00
+# Versión: 1.2.0
+# Última modificación: 2026-12-06 13:12 +01:00
 # Función: pruebas unitarias de T-16 (RF-19): toda excepción no capturada deja su traza en el log y se relanza.
 """Pruebas de T-16 (DA-4): registrar toda excepción no capturada.
 
@@ -91,7 +91,9 @@ def test_main_conserva_dentro_del_try_la_carga_de_config_y_el_arranque():
     intento = intentos[0]
     codigo = "\n".join(ast.unparse(s) for s in intento.body)
     # ast.unparse escribe las cadenas con comillas simples.
-    for pieza in ("Config('configuracion.json')", "MainClass(", ".start()"):
+    # T-25 (DA-17): la ruta la da config_path(), con o sin el prefijo de la clase.
+    assert "Config(config_path())" in codigo or "Config(Config.config_path())" in codigo
+    for pieza in ("MainClass(", ".start()"):
         assert pieza in codigo
 
 

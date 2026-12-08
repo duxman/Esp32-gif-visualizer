@@ -3,7 +3,7 @@
 - **Origen:** `doc/tareas/2026-11-22-panel-raspberry-arreglos.md` (aprobado 2026-11-23) · `doc/analisis/2026-11-22-panel-raspberry-arreglos.md` (RF-1 a RF-19, RN, UAT-1 a UAT-19) · `doc/arquitectura/2026-11-22-panel-raspberry-arreglos.md` · `doc/decisiones-arquitectura.md` (nota F0-bis, recuentos sobre `f25ee46`)
 - **Alcance:** todo el documento de tareas, F1 a F6 (F0 es solo lectura y no tiene casos). Los casos de F1 (PF-01 a PF-10 y PF-37) están escritos **y programados** en el script; los de F2 a F6 están en el plan y se programan al abrir su fase (dependen del código y de las pruebas que esa fase crea). Hasta entonces el arnés los da por «fuera de ámbito» con `--hasta-fase`.
 - **Estado:** aprobado (2026-11-23)
-- **Script:** `py -3 pruebas/funcionales/panel-raspberry-arreglos/run.py --hasta-fase F1 --nivel fase --no-interactivo` (cierre de F1; en cada fase siguiente, `--hasta-fase F<n>`; en la entrega de F6, `--hasta-fase F6 --nivel entrega`)
+- **Script:** `py -3 pruebas/funcionales/panel-raspberry-arreglos/run.py --hasta-fase F1 --nivel fase --no-interactivo` (cierre de F1; en cada fase siguiente, `--hasta-fase F<n>`; en la entrega de F6, `--hasta-fase F6 --nivel entrega`). Desde F3 se lanza con el intérprete del venv, `raspberry-panel/.venv/Scripts/python.exe`, en lugar de `py -3`: el panel necesita sus dependencias
 
 ## Entorno y precondiciones
 
@@ -13,6 +13,7 @@
 - Valores de la línea base en `config.ejemplo.json` (`base`, `esp32_ram`, `esp32_flash`): RAM 48 728 B y flash 890 553 B (RNF-4).
 - Aplicación de hogar en una Raspberry Pi: sin usuarios, sin datos personales y sin servicio de red. La seguridad empresarial y la prueba de humo web **no aplican** (confirmado por el usuario). El «humo» de este producto es PF-07 (compila e importa) y, desde F2, PF-11.
 - Lo que se ve en la Pi (UAT-17) y en el PC con ventana (UAT-18 con `DEBUG` = 1) lo hace el usuario: casos manuales marcados «en entrega».
+- **Aviso (T-35): `pytest` NO se ejecuta en la Pi con hardware.** Desde T-35, `main()` programa el apagado de la Pi; las pruebas de T-16 y T-25 llaman a `main()` sin doble de `Shutdown` y, con la librería de la tira presente y el plazo vencido, podrían ejecutar el apagado real. Las pruebas unitarias se lanzan solo en el PC (Windows, sin hardware); en la Pi solo se prueba a mano (UAT-21). Ampliación (T-40): `WebServer.main()` llama a `WebActions.purge_uploads()`, y las pruebas congeladas de T-38 (`test_el_servidor_escucha_en_todas_las_interfaces_ipv4_puerto_8080`, `test_main_no_falla_con_la_configuracion_ilegible`) no sustituyen `DEFAULT_IMAGE_DIR`: en la Pi, con el servicio real, borrarían `.subida-*` de `/home/pi/ficheros`. Tampoco se lanza `pytest` allí.
 
 ## Inventario de entradas
 
@@ -47,8 +48,8 @@
 | PF-13 | F3 | positiva | Crear un `Panel` con `LOGGING_CONFIG` deja la línea INFO «Total LEDs in panel: 864» del logger `Panel` en el log | E-2 | RF-6 | automática | siempre | alta | análisis UAT-6 · RF-6 |
 | PF-14 | F3 | positiva | Un único gestor de archivo sobre `animation_panel.log`, 26 214 400 B y 5 copias; la excepción de rotación figura con fecha en el análisis (RN-7) y en la memoria de decisiones | E-1 | RF-13 | automática | siempre | media | análisis UAT-13 · RF-13 · RN-7 |
 | PF-15 | F3 | positiva | Sin `configuracion.json`, y con una tira simulada que lanza al pintar: ERROR con traza en el log, código de salida 1 y error por stderr; `KeyboardInterrupt` y `SystemExit` no dejan esa línea | E-2, E-6 | RF-19 | automática | siempre | alta | análisis UAT-19 · RF-19 · RN-14 |
-| PF-16 | F3 | inválida | `configuracion.json` mal formado, vacío, con una clave obligatoria ausente o con `panel_hor` o `panel_ver` = 0: ERROR con la traza de la excepción en el log, código 1, error por stderr y sin colgarse (30 s) | E-2, E-6 | RF-19 | automática | siempre | media | análisis RF-19 y RN-14 · decisión del usuario 2026-11-23 («basta la traza») · invariante R4 |
-| PF-17 | F3 | hostil | Valores del catálogo en `velocidad`, `ancho`, `directorio` y `repeticiones` (NaN, negativos, `1,5`, enormes, `../`, 100 000 caracteres, NUL): valor absurdo: si el proceso cae, ERROR con la traza en el log y código 1 (RF-19); en todo caso, sin colgarse (30 s). No se exige nombrar la clave | E-2 | RF-19 | automática | siempre | media | análisis RF-19 y RN-14 · decisión del usuario 2026-11-23 («basta la traza») · invariante R4 |
+| PF-16 | F3 | inválida | `configuracion.json` mal formado, vacío o con una clave obligatoria ausente: ERROR con la traza de la excepción en el log, código 1, error por stderr y sin colgarse (30 s). Con `panel_hor` o `panel_ver` = 0 (limitación conocida): sin error, el panel sigue en marcha sin pintar | E-2, E-6 | RF-19 | automática | siempre | media | análisis RF-19 y RN-14 · decisión del usuario 2026-11-23 («basta la traza») · decisión del usuario 2026-12-05 (DEF-1 aceptado) · invariante R4 |
+| PF-17 | F4 | hostil | Valores del catálogo en `velocidad`, `ancho`, `directorio` y `repeticiones` (NaN, 0, negativos, `1,5`, enormes, `../`, 100 000 caracteres, NUL): valor absurdo: si el proceso cae, ERROR con la traza en el log y código 1 (RF-19); en todo caso, sin colgarse (30 s). No se exige nombrar la clave. Excepción (T-23, RF-9, DEF-2): con `repeticiones` = 0 o negativa y archivos válidos, no es una caída ni pinta: cada vuelta deja 1 ERROR sin traza que incluye `repeticiones` y `repeticiones_gif` y espera 10 s (`time.sleep` simulado; tras 3 esperas el guion sale con 43 = esperando) | E-2 | RF-19, RF-9 | automática | siempre | media | análisis RF-19 y RN-14 · decisión del usuario 2026-11-23 («basta la traza») · invariante R4 |
 | PF-18 | F4 | límite | GIF de 1 frame de 48×18, 30×10, 1×1 y 48×17: 1 frame arriba a la izquierda, `repeticiones` veces, 250 ms; el animado sigue con `repeticiones_gif` | E-4 | RF-7 | automática | siempre | alta | análisis UAT-7 · RF-7 · RN-9 |
 | PF-19 | F4 | límite | GIF de 100×100, 100×40, 100×37, 49×18, 48×19, 48×18, 100×1, animados y no animados: 18×18, 45×18, 48×18, mínimo 1 px; ningún píxel fuera del panel | E-4 | RF-8 | automática | siempre | alta | análisis UAT-8 · RF-8 · RN-3 · RN-8 |
 | PF-20 | F4 | positiva | Un `.png` corrupto y un `.gif` truncado entre dos válidos: ERROR con ruta y causa, los válidos se reproducen y el bucle sigue | E-3, E-4, E-5 | RF-9 | automática | siempre | alta | análisis UAT-9 · RF-9 · RN-5 |
@@ -164,7 +165,12 @@
 
 - **Precondiciones:** T-14 a T-16 hechas; venv con `requirements-dev.txt`.
 - **Pasos:** el script arranca `LedMatrixAnimation.py` como programa en una copia temporal del panel, con `neopixel`, `board` y `time.sleep` simulados y la ruta fija `/home/pi/panel/` redirigida a la copia. Tras 20 `show()` el panel se da por vivo (código 42). «Colgado» es no terminar ni seguir pintando en 30 s.
-- **Resultado esperado:** el de la tabla de casos. PF-14 añade que un log ya en 26 214 400 B rota a `.1`.
+- **Resultado esperado:** el de la tabla de casos. PF-14 añade que un log ya en 26 214 400 B rota a `.1`. En PF-16 con `panel_hor` o `panel_ver` = 0, «sigue sin pintar» se comprueba así: sigue vivo (42), el log da 0 LED en el panel, sin línea ERROR ni traza (la tira simulada de 0 LED lanzaría si se escribiera un píxel).
+- **PF-17** se ejecuta desde F4 (DEF-2 diferido a T-23). Su preparación y sus pasos son los de este apartado, con una diferencia: el `time.sleep` simulado cuenta las esperas de 10 s y a la tercera sale con 43 («esperando»); con `repeticiones` = 0 o negativa se espera ese 43, el log con un ERROR por vuelta con los dos valores y sin traza.
+
+### Limitaciones conocidas
+
+- Con `panel_hor` o `panel_ver` = 0 el panel sigue en marcha sin pintar y sin error (DEF-1, aceptado por el usuario el 2026-12-05). No se comprobó con la librería real de la Pi.
 
 ### PF-18 a PF-36
 
@@ -208,6 +214,7 @@ Se detallan paso a paso al abrir su fase, a partir del código y las pruebas que
 |---|---|---|---|
 | P-1 | Resuelta 2026-11-23 (usuario, «basta la traza»): ante un valor absurdo en `configuracion.json` basta la traza de la excepción en el log (RF-19, T-16), código 1 y sin colgarse; no se exige validar ni nombrar la clave. Sin RF nuevo | Usuario | Aplicado en PF-16 y PF-17 |
 | P-2 | Resuelta 2026-11-23 (usuario): 30 s por ejecución simulada para «no se cuelga» (R4) | Usuario | Aplicado en PF-16 y PF-17 |
+| P-3 | Resuelta 2026-12-05 (usuario): DEF-1 aceptado como limitación conocida; con `panel_hor` o `panel_ver` = 0 se espera que no haya error y que siga sin pintar | Usuario | Aplicado en PF-16 |
 
 ## Cambios
 
@@ -218,3 +225,7 @@ Se detallan paso a paso al abrir su fase, a partir del código y las pruebas que
 | 2026-11-23 | Plan aprobado por el usuario. P-1 y P-2 resueltas; PF-25 sin referencia a P-1 | Respuesta del usuario vía Orquestador |
 | 2026-11-23 | PF-16 y PF-17: el esperado pasa de «error claro que dice qué valor está mal» a «traza de la excepción en el log (RF-19, T-16), código 1 y sin colgarse en 30 s»; no se exige nombrar la clave. Sin RF nuevo ni refaseo | Decisión del usuario («basta la traza») vía Orquestador |
 | 2026-12-05 | Al abrir F3: programados PF-12 a PF-17 y detallados sus pasos; los esperados no cambian | Encargo del Orquestador, modo ejecutar |
+| 2026-12-05 | PF-16: con `panel_hor` o `panel_ver` = 0 el esperado pasa de «ERROR, código 1 y error por stderr» a «sin error, sigue sin pintar» (limitación conocida, DEF-1). P-3 resuelta | Decisión del usuario vía Orquestador |
+| 2026-12-05 | PF-17 pasa entero de F3 a F4; sus esperados no cambian (DEF-2 diferido a T-23) | Decisión del usuario vía Orquestador |
+| 2026-12-06 | PF-17: con `repeticiones` = 0 o negativa (se añade el valor 0 al catálogo) el esperado pasa de «cae con traza o sigue pintando» a «espera 10 s con 1 ERROR por vuelta con los dos valores y sin traza» (43 en el guion), porque T-23 convierte el giro sin pintar en espera. El resto de valores no cambia. Sin RF nuevo | Ficha de T-23 (criterio 4, nota) y refaseo del 2026-12-05 (DEF-2), pedido por el Orquestador |
+| 2026-12-06 | «Entorno y precondiciones»: aviso de que `pytest` no se ejecuta en la Pi con hardware (T-35: `main()` podría ejecutar el apagado real desde las pruebas de T-16 y T-25). Sin cambio de casos | Decisión del Orquestador (opción b), revisión de T-35 |

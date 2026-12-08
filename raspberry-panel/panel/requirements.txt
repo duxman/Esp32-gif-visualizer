@@ -1,0 +1,10 @@
+# Dependencias de ejecucion del panel en la Raspberry Pi (RF-14, DA-12).
+# Requiere Python 3.11 o superior (RNF-8, PQ-1).
+# Instalacion en la Pi, dentro del venv: python3 -m pip install -r panel/requirements.txt
+# Solo Pillow lleva version minima; las librerias de la Pi se comprueban al desplegar (SP-4, RI-8).
+# Pillow>=9.1 figura tambien en ../requirements-dev.txt: excepcion aceptada (PQ-2).
+# rpi_ws281x no se instala en Windows: por eso no esta en requirements-dev.txt.
+Pillow>=9.1
+adafruit-circuitpython-neopixel
+adafruit-blinka
+rpi_ws281x
